@@ -7,6 +7,15 @@ Will there be at least an inch (25 mm) of snow on the ground a week from now? We
 predicted this for every US and Canadian weather station in NOAA GHCN-Daily, and asked
 whether training TabPFN-4 on 10M station-days beats training it on 100k.
 
+## Will it snow where you are on Christmas? (preview until 21 Dec)
+
+![Preview map](results/fig_preview_map_2026.png)
+
+- **Each dot is a weather station.**
+- **Blue shade:** how often that station had at least 1 inch of snow on the ground between 18 Dec and 1 Jan, over winters 2004 to 2025. Dark means almost every year, and white means almost never.
+- **Red ring:** the station's most recent report (25 Nov to 3 Dec) showed at least 1 inch of snow.
+- **This is a preview based on past winters, not a forecast.** On 21 Dec it will be replaced by a TabPFN-4 forecast using data through 18 Dec.
+
 ## Headline (test winter 2024-25, pre-registered)
 
 > **What is a Brier score?** Each day the model gives a chance of snow on the ground,
