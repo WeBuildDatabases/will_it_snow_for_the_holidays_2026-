@@ -31,6 +31,14 @@ FEATURES = [
     "tmin_obs_7d", "prcp_obs_7d", "snow_obs_7d", "window_age_days", "days_since_snwd",
     "clim_rate", "clim_n",
 ]
+# Feature-set arms. "full" is the pre-registered primary. "no_climn" drops clim_n,
+# which grows by ~19 per winter and lets a model fingerprint the winter (found on
+# validation; disclosed as a deviation). "no_climn_geo" also drops lat/lon/elev.
+FEATURE_SETS = {
+    "full": FEATURES,
+    "no_climn": [f for f in FEATURES if f != "clim_n"],
+    "no_climn_geo": [f for f in FEATURES if f not in ("clim_n", "lat", "lon", "elev")],
+}
 EVAL_SETS = ["test", "unseen"]  # final, pre-registered evaluation
 DEV_SETS = ["val"]              # used during development, before pre-registration
 RESULTS = Path("results/results.csv")
@@ -52,7 +60,7 @@ def load(cfg: dict, eval_sets: list[str]) -> tuple[pd.DataFrame, dict[str, pd.Da
     num = ", ".join(f"CAST({c} AS FLOAT) AS {c}" for c in ["snwd_t", *FEATURES])
     cols = f"ID, t, network, y_snow::TINYINT AS y_snow, {num}"
     # The train pool is large (~15M rows): load only numeric columns, as float32.
-    train = con.sql(f"SELECT y_snow::TINYINT AS y_snow, {num} FROM '{path}' WHERE split='train' ORDER BY ID, t").df()
+    train = con.sql(f"SELECT y_snow::TINYINT AS y_snow, winter::SMALLINT AS winter, {num} FROM '{path}' WHERE split='train' ORDER BY ID, t").df()
     val = con.sql(f"SELECT {cols} FROM '{path}' WHERE split='val'").df()
     n_test = int(cfg["splits"]["test_sample_rows"])
     evals = {}
@@ -101,12 +109,13 @@ def reg_metrics(y: np.ndarray, yhat: np.ndarray) -> dict:
 
 # ---------------------------------------------------------------- models
 def fit_predict(model: str, task: str, tr: pd.DataFrame, val: pd.DataFrame,
-                evals: dict[str, pd.DataFrame], seed: int, cfg: dict) -> tuple[dict, dict]:
+                evals: dict[str, pd.DataFrame], seed: int, cfg: dict,
+                feats: list[str] = FEATURES) -> tuple[dict, dict]:
     """Returns (predictions per eval set, info dict with timings/cost)."""
     thr = cfg["task"]["snow_threshold_mm"]
     y_col = "y_snow" if task == "cls" else "snwd_t"
     info: dict = {}
-    X, y = tr[FEATURES], tr[y_col].to_numpy()
+    X, y = tr[feats], tr[y_col].to_numpy()
 
     if model == "climatology":
         base = tr["y_snow"].mean()
@@ -132,20 +141,27 @@ def fit_predict(model: str, task: str, tr: pd.DataFrame, val: pd.DataFrame,
         info.update(fit_s=0.0, predict_s=time.perf_counter() - t0)
         return preds, info
 
-    if model == "lightgbm":
+    if model in ("lightgbm", "lightgbm_es2022"):
         import lightgbm as lgb
         params = dict(n_estimators=5000, learning_rate=0.05, num_leaves=127,
                       min_child_samples=50, subsample=0.8, subsample_freq=1,
                       colsample_bytree=0.8, random_state=seed, verbose=-1, n_jobs=os.cpu_count())
         est = lgb.LGBMClassifier(**params) if task == "cls" else lgb.LGBMRegressor(**params)
+        if model == "lightgbm_es2022":
+            # D5: early-stop on the last training winter (2022-23), removed from the
+            # training rows, so no validation labels are used.
+            es = tr["winter"] == cfg["splits"]["train_last_winter"]
+            X, y, X_es, y_es = tr.loc[~es, feats], tr.loc[~es, y_col], tr.loc[es, feats], tr.loc[es, y_col]
+        else:
+            X_es, y_es = val[feats], val[y_col]
         t0 = time.perf_counter()
-        est.fit(X, y, eval_set=[(val[FEATURES], val[y_col])],
+        est.fit(X, y, eval_set=[(X_es, y_es)],
                 callbacks=[lgb.early_stopping(100, verbose=False)])
         info["fit_s"] = time.perf_counter() - t0
         info["best_iter"] = est.best_iteration_
         t0 = time.perf_counter()
-        preds = {s: (est.predict_proba(df[FEATURES])[:, 1] if task == "cls"
-                     else np.maximum(est.predict(df[FEATURES]), 0)) for s, df in evals.items()}
+        preds = {s: (est.predict_proba(df[feats])[:, 1] if task == "cls"
+                     else np.maximum(est.predict(df[feats]), 0)) for s, df in evals.items()}
         info["predict_s"] = time.perf_counter() - t0
         return preds, info
 
@@ -161,7 +177,7 @@ def fit_predict(model: str, task: str, tr: pd.DataFrame, val: pd.DataFrame,
         if task == "reg":
             kw["presets"] = cfg["models"].get("tabpfn_reg_preset") or None
         est = TabPFNClassifier(**kw) if task == "cls" else TabPFNRegressor(**kw)
-        X_eval = pd.concat([evals[s][FEATURES] for s in evals])
+        X_eval = pd.concat([evals[s][feats] for s in evals])
         mv = "v3.5" if model == "tabpfn35" else "v4"
         info["est_cost"] = float(estimate_cost(X, X_eval, model_version=mv).estimated_cost)
         info["usage_before"] = tc.get_api_usage()
@@ -210,6 +226,7 @@ def main() -> None:
     ap.add_argument("--tasks", nargs="+", default=["cls"])
     ap.add_argument("--sizes", nargs="+", type=int)
     ap.add_argument("--seeds", nargs="+", type=int, default=[0])
+    ap.add_argument("--feature-set", default="full", choices=list(FEATURE_SETS))
     ap.add_argument("--final", action="store_true",
                     help="score the held-out test sets (only after pre-registration)")
     args = ap.parse_args()
@@ -225,9 +242,11 @@ def main() -> None:
     print(f"train pool {len(train):,}; eval " + ", ".join(f"{k} {len(v):,}" for k, v in evals.items()))
     done = done_keys()
     for task in args.tasks:
-        for model in args.models:
+        feats = FEATURE_SETS[args.feature_set]
+        for base_model in args.models:
+            model = base_model if args.feature_set == "full" else f"{base_model}-{args.feature_set}"
             for n in sizes:
-                if model == "tabpfn35" and n > cfg["models"]["tabpfn35_max_rows"]:
+                if base_model == "tabpfn35" and n > cfg["models"]["tabpfn35_max_rows"]:
                     continue
                 for seed in args.seeds:
                     key = (task, model, str(min(n, len(train))), str(seed))
@@ -235,8 +254,8 @@ def main() -> None:
                         print("skip", key); continue
                     tr = nested_sample(train, n, seed)
                     print(f"run {task} {model} n={len(tr):,} seed={seed}", flush=True)
-                    preds, info = fit_predict(model, task, tr, val, evals, seed, cfg)
-                    row = {"task": task, "model": model, "n_train": len(tr), "seed": seed,
+                    preds, info = fit_predict(base_model, task, tr, val, evals, seed, cfg, feats)
+                    row = {"task": task, "model": model, "n_train": len(tr), "seed": seed, "feature_set": args.feature_set,
                            "hardware": hardware(), "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
                            **{k: v for k, v in info.items()}}
                     PREDS.mkdir(parents=True, exist_ok=True)

@@ -111,4 +111,82 @@ then 10M seeds 2 and 3. Never cut the TabPFN-3.5 comparison, the baselines, or t
 
 ## Deviations
 
-(none yet)
+Everything below was added on 5 Dec 2026, after development runs on the 2023-24
+validation winter and **before** any TabPFN model was scored on the test sets.
+Fable (Claude) reviewed the design.
+
+### D1. Finding that motivated the changes (validation only, seed 0)
+
+TabPFN-4 got worse as training grew. Brier was 0.100 at 100k, 0.109 at 1M and 0.112
+at 3M. Predict time grew with the row count (10 s, 63 s, 198 s), so the extra rows are
+processed. Credits were flat at 2.84M from 1M up. Whether the API subsamples
+internally is still unknown, and the claim is phrased as "rows submitted".
+
+A local LightGBM diagnosis showed the same kind of failure, overfitting as capacity
+grows: at 1M rows, 90, 500 and 2,000 trees gave 0.096, 0.103 and 0.110 on validation.
+It also degraded on a held-out training winter while improving on random held-out
+training rows. Our reading: the extra capacity, whether from more rows in context or
+more trees, fits structure specific to past winters, which doesn't transfer to a new
+winter. Early stopping on validation labels protects LightGBM from this, so it is a
+larger advantage than "small", as stated above. `clim_n` grows by about 19 per winter
+and is out of range on validation, so it lets a model identify the winter.
+
+### D2. Primary analysis kept, with fewer seeds
+
+The 21-feature, uniform nested-sample analysis stays primary and is reported in full,
+including if scale hurts. To fund D4, its seeds change from 3/3/3 to 3/2/1 at 100k, 1M
+and 10M. This is outside the original cut order. The "larger than seed spread"
+condition uses the 100k and 1M seed spread.
+
+### D3. Added arm: `no_climn` (secondary)
+
+The 21 primary features minus `clim_n` (20 features). Dropping it is justified by the same rule that excludes `year`.
+Run at 100k and 1M on test. On validation, with lat/lon/elevation also
+removed, TabPFN-4 scored 0.093 at 100k and 0.097 at 1M, so scale still hurt. That
+variant is not carried to test.
+
+### D4. Added arm: current-winter context (secondary; the operational forecast)
+
+- **Issue dates:** D is the data cutoff, and the forecast is issued once data through D is published (D+2 to D+5). That matches the map, which uses a cutoff of 18 Dec and is frozen on 21 Dec.
+- **Context:** every seen-station current-winter (2024-25) row with target date ≤ D, plus n_hist rows of history from the same seed-0 nested permutation as the primary.
+- **Features:** the `no_climn` set (20 features).
+- **Evaluation:** all seen-station test rows with T in (D, D+7]. T = D+7, the only true 7-day lead, is also reported on its own.
+- **Contrasts:**
+  - **Does the current winter help?** Current + 100k history vs 100k history only, at every date.
+  - **Does scale help on top of the current winter?** The slope across n_hist ∈ {0, 100k, 10M − current}, current rows always included. The top rung is the API's 10M maximum in total.
+- **Dates:** n_hist 0 and 100k run at 6 dates (1 Dec, 18 Dec, 1 Jan, 15 Jan, 1 Feb, 15 Feb). The 10M rung runs at 3 of them (1 Dec, 18 Dec, 15 Jan).
+- **Rule:** an effect "helps" only if its sign agrees at every date where it was run, and the pooled paired CI, block-bootstrapped by station and by week × region, excludes 0.
+- **LightGBM:** same contexts, fixed 150 trees, no early stopping.
+
+Context sizes (current-winter rows / total):
+
+| D | n_hist 0 | n_hist 100k | top rung |
+|---|---|---|---|
+| 1 Dec | 103k | 203k | 10M |
+| 18 Dec | 212k | 312k | 10M |
+| 15 Jan | 388k | 488k | 10M |
+
+**Caveats:**
+- The archive includes reports that arrived late, so the backtest context is slightly fuller than a live forecast would see.
+- The completeness filter uses the whole winter, so it picks context stations using data after D.
+- The local LightGBM prototype on validation (7 dates, 1M history; 0.1016 history-only vs 0.0983 with the current winter) is a single run with no CI.
+
+### D5. Fairer LightGBM
+
+Besides the original, LightGBM is also run with early stopping on 2022-23. That winter is then removed from its training pool. Both are reported.
+
+### D6. Budget
+
+Each TabPFN-4 fit at 1M rows or more costs about 2.0–4.0M credits, whatever the test size. About 41M credits remain.
+
+| Runs | Credits |
+|---|---|
+| Primary TabPFN-4: 100k ×3, 1M ×2, 10M ×1 | ≈ 11.4M |
+| D3: TabPFN-4 `no_climn` at 100k and 1M | ≈ 3.5M |
+| TabPFN-3.5: 100k ×3, 1M ×1 | ≈ 4.1M |
+| D4: 6 dates × {0, 100k} plus 3 dates × 10M | ≈ 11.6M |
+| 2026 map | ≈ 3M |
+| **Total** | **≈ 34M**, leaving about 7M for retries |
+
+Regression is dropped (first in the cut order). If a quota increase arrives, extra 10M
+seeds come first.
