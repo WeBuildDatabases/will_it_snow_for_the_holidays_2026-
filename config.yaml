@@ -1,13 +1,18 @@
 paths:
   raw: data/raw
-  db: data/ghcn.duckdb
+  features: data/features.parquet
 data:
   countries: [US, CA]
   elements: [SNWD, SNOW, PRCP, TMAX, TMIN]
-  first_year: 2004        # proposed; pending Dan's OK on the window
+  first_year: 2004        # approved 5 Dec: winters 2004-05 .. 2022-23 for training
   last_year: 2026
   window_start: "11-15"   # winter window, month-day
   window_end: "03-15"
+  # Some stations skip zero snow-depth reports, which biases the target upward.
+  # Keep station-winters that report SNWD on >= this share of their PRCP days
+  # (network-agnostic; replaces excluding CoCoRaHS outright).
+  exclude_networks: []
+  min_snwd_completeness: 0.8
 task:
   lead_days: 7            # features use data up to D, target is D+7
   snow_threshold_mm: 25
@@ -17,3 +22,8 @@ splits:
   test_winter: 2024
   unseen_station_frac: 0.10
   test_sample_rows: 200000
+ladder:
+  sizes: [100000, 1000000, 10000000]
+models:
+  tabpfn35_max_rows: 1000000
+  tabpfn_reg_preset: zero_inflated
