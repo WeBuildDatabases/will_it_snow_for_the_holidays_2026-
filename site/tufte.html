@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>White Christmas results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a forecaster's verification report, plain and exact.
+   IDEA: a weather-service bulletin: finding up top, the chart that proves it, ruled tables.
+   PICTURE: the scaling chart, large, beside the headline numbers.
+   COLOUR and TYPE: deep pine ground for the first band, snow white below, one red accent for "worse"; Inter Tight + Inter.
+   LAYOUT: finding band, figure row, ruled table, mechanism, current winter, caveats. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#11201c,#e8f0ec);--mute:light-dark(#53645f,#9fb2ab);--rule:light-dark(#d9e2de,#24352f);--pine:#0f3b32;--snow:#f2f7f4;--red:#d2332b;--card:light-dark(#f4f8f6,#13211d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(22px,2.6vw,30px);margin-top:.2em}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--pine);color:var(--snow)}
+.hero .lede{font-size:17px;max-width:62ch;color:#cfe3da}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,44px);align-items:center}
+.figs{display:flex;gap:0;flex-wrap:wrap;border-top:1px solid #2f6155;margin-top:22px}
+.figs div{flex:1 1 150px;padding:14px 16px 4px 0}
+.big{font:700 clamp(28px,3.4vw,40px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.big.bad{color:#ff8a80}.small{font-size:13.5px;color:#b9d3c8}
+.plot{background:#fff;border-radius:10px;padding:10px}.plot img{width:100%;height:auto;display:block}
+figure{margin:0}figcaption{font-size:13.5px;color:var(--mute);margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.card{background:var(--card);border-radius:10px;padding:12px}.card img{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+.worse{color:var(--red);font-weight:600}
+p{max-width:72ch}ul{max-width:72ch;padding-left:1.2em}li{margin:.3em 0}
+a{color:inherit;text-underline-offset:3px}
+.hero a{color:#e6f5c8}
+.pill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:light-dark(#fff3cd,#3a3214);color:light-dark(#6b5200,#f2d675)}
+.scroll{overflow-x:auto}
+footer{color:var(--mute);font-size:14px}
+.herovid{margin:18px 0 6px;max-width:760px}.herovid video{display:block;width:100%;height:auto;border-radius:10px;background:#0b1830}.herovid figcaption{font-size:13px;color:#cfe0d6;margin-top:6px}
+@media(max-width:820px){.grid,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.mapbox{background:var(--card);border-radius:10px;padding:14px;color:var(--ink)}
+.maptools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}
+.maptools label{font-weight:600}
+select{font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+#mapfig{position:relative;height:460px;overflow:hidden;background:light-dark(#ffffff,#0f1a17);border-radius:8px;touch-action:pan-y}
+#map{display:block;width:100%;height:100%}
+.legend{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:90px;height:10px;border-radius:3px;background:linear-gradient(90deg,var(--lo),var(--hi))}
+.mapbox{--lo:#eef3f7;--hi:#08306b}:root[data-theme=dark] .mapbox{--lo:#24323a;--hi:#8fd0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mapbox{--lo:#24323a;--hi:#8fd0ff}}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;font-size:13px;max-width:220px;box-shadow:0 2px 8px #0003}
+.toplist h3{font:600 17px/1.2 "Inter Tight",sans-serif;margin:2px 0 8px}
+.toplist td,.toplist th{padding:6px 6px;font-size:14px}
+.toplist td:first-child{white-space:normal}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.tiles div{background:var(--card,rgba(127,127,127,.08));border:1px solid rgba(127,127,127,.25);border-radius:8px;padding:8px 10px}.tiles b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif}.tiles span{font-size:12.5px;color:var(--mute)}
+.dim{color:var(--mute);font-size:12.5px}
+.ring{display:inline-block;width:9px;height:9px;border:1.5px solid var(--red);border-radius:50%;margin-left:5px;vertical-align:middle}
+@media(max-width:820px){.mapgrid{grid-template-columns:minmax(0,1fr)}#mapfig{height:320px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<section class="band hero"><div class="wrap">
+  <h1>Will it snow where you are on Christmas?</h1>
+  <p class="lede"><strong>The contest finding:</strong> on a new winter, training TabPFN-4 on 10M rows made its snow forecasts worse than training on 100k. <a href="#finding">Jump to the results</a>.</p>
+  <p class="lede"><span class="pill">Preview until 21 Dec</span> A map of white-Christmas odds at 13,456 US and Canadian weather stations. On 21 Dec it will be replaced by a TabPFN-4 forecast using data through 18 Dec. This preview used no API credits.</p>
+  <figure class="herovid"><video controls muted loop playsinline preload="metadata" poster="video_poster.jpg" width="960" height="540" aria-label="15-second animation of historical white-Christmas odds across the US and Canada"><source src="white_christmas_web.mp4" type="video/mp4">Your browser can't play this video.</video>
+  <figcaption>15-second animation of historical white-Christmas odds (no sound).</figcaption></figure>
+  <div class="card" style="margin-bottom:14px;padding:14px 18px;color:var(--ink)">
+    <strong>How to read this map</strong>
+    <ul style="margin:.4em 0 0">
+      <li><strong>Each dot is a weather station.</strong></li>
+      <li><strong>Blue shade:</strong> how often that station had at least 1 inch of snow on the ground around Christmas (18 Dec to 1 Jan) over the last 22 winters (2004 to 2025). Darkest means nearly every report showed snow, palest means almost none did. It's a share of past daily reports, not a forecast probability.</li>
+      <li><strong>Red ring:</strong> the station's latest report (25 Nov to 3 Dec) showed at least 1 inch of snow. No ring can also mean no recent report: only 4,991 stations reported in that window.</li>
+      <li><strong>This is a history-based preview, not a forecast.</strong> The real forecast comes on 21 Dec.</li>
+    </ul>
+  </div>
+  <div class="mapbox">
+    <div class="maptools">
+      <label for="reg">Zoom to a state or province</label>
+      <select id="reg"><option value="">All of the US and Canada</option></select>
+      <span class="legend">never <i></i> every report</span> <span class="legend"><span class="ring"></span> snow in latest report</span>
+      <span id="mapnote" class="small" style="color:var(--mute)"></span>
+    </div>
+    <div class="mapgrid">
+      <div class="fig" id="mapfig"><canvas id="map" role="img" aria-label="Map of station white-Christmas odds"></canvas><div id="tip" class="tip" hidden></div></div>
+      <div class="toplist">
+        <div class="tiles" id="tiles"></div>
+        <h3 id="toptitle">Most often snowy at Christmas</h3>
+        <table><thead><tr><th>Station</th><th>Elev.</th><th>Reports with snow</th></tr></thead><tbody id="toprows"></tbody></table>
+        <p class="small" id="regsum" style="color:var(--mute)"></p>
+      </div>
+    </div>
+    <noscript><img src="fig_preview_map_2026.png" alt="Static preview map" style="width:100%"></noscript>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap grid">
+  <div>
+    <h2 id="finding">On a new winter, more rows made TabPFN-4 worse</h2>
+    <div class="chartswitch" style="font-size:13px;margin:10px 0 0">Chart style: <a href="index.html#finding">current</a> · <strong>Tufte-style draft</strong></div>
+    <p >We predicted whether there will be at least an inch of snow on the ground 7 days ahead, at every US and Canadian weather station. Scored on the 2024-25 winter, which the models never saw, TabPFN-4 trained on 10M station-days did worse than when trained on 100k. LightGBM stayed flat.</p>
+    <div class="figs" style="border-top-color:var(--rule)">
+      <div><div class="big">0.100</div><div class="small" style="color:var(--mute)">Brier at 100k (3 seeds)</div></div>
+      <div><div class="big" style="color:var(--red)">0.112</div><div class="small" style="color:var(--mute)">Brier at 10M (1 seed)</div></div>
+      <div><div class="big">+0.012</div><div class="small" style="color:var(--mute)">10M vs 100k, 95% CI 0.010 to 0.014</div></div>
+    </div>
+    <p class="small" style="color:var(--mute)">Draft entry for Advent of TabPFN-4, Door 01. Pre-registered at commit 707e699, with changes in 34048e2, before any test scoring. <a href="https://github.com/WeBuildDatabases/will_it_snow_for_the_holidays_2026-/pull/2">Code and write-up (PR 2)</a>.</p>
+  </div>
+  <figure class="card"><img src="tufte_scaling.png" alt="Slopegraph of Brier score at 100k, 1M and 10M rows: TabPFN-4 rises from .1000 to .1123, TabPFN-3.5 from .0969 to .1059 at 1M, LightGBM flat at .0949 to .0946"><figcaption>Each dot is one seed. TabPFN-4 at 10M has one seed, shown hollow.</figcaption></figure>
+</div></section>
+
+<section class="band" style="padding-top:28px;padding-bottom:0"><div class="wrap">
+  <div class="card" style="padding:16px 20px">
+    <h2 style="font-size:20px">What is a Brier score?</h2>
+    <p>Each day, the model gives a chance of snow on the ground, such as 90%. Afterwards we check what happened: 1 if there was snow, 0 if there wasn't. The Brier score is the average of (chance − outcome)², over every station and day. <strong>0 is perfect, and lower is better.</strong></p>
+    <p>For example, saying 90% when it did snow costs (0.9 − 1)² = <strong>0.01</strong>. Saying 90% when it didn't costs (0.9 − 0)² = <strong>0.81</strong>. A confident wrong forecast is punished hard. Always saying 50% would score 0.25. Here, the best model scores about 0.095.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap grid">
+  <div>
+    <h2>TabPFN-3.5 vs TabPFN-4: what the 10× buys here</h2>
+    <p>TabPFN-4's new capability is the context size: 10M rows against TabPFN-3.5's limit of about 1M. On this task that extra room didn't help. At the sizes both models can run, 3.5 was slightly more accurate, and TabPFN-4 predicted about 20× faster at 1M rows (105 s vs 36 min), though the 3.5 timings were taken while another job was running.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Training rows</th><th>TabPFN-3.5</th><th>TabPFN-4</th><th>4 minus 3.5 (95% CI)</th></tr></thead>
+      <tbody>
+        <tr><td>100k (3 seeds)</td><td>0.0969</td><td>0.1000</td><td class="worse">+0.0030 (0.0028 to 0.0033)</td></tr>
+        <tr><td>1M (seed 0)</td><td>0.1059</td><td>0.1074</td><td class="worse">+0.0014 (0.0011 to 0.0018)</td></tr>
+        <tr><td>10M</td><td>over its limit</td><td>0.1123</td><td></td></tr>
+      </tbody>
+    </table></div>
+    <p class="small" style="color:var(--mute)">Paired bootstrap resampled by station. Both versions lose accuracy with more past-winter rows in the same way, so this isn't new in version 4. At 1M, prediction took 36 min with 3.5 against 105 s with 4.</p>
+  </div>
+  <figure class="card"><img src="tufte_scaling.png" alt="Same slopegraph as above: TabPFN-3.5 (grey) and TabPFN-4 (red) both rise with rows"><figcaption>The same chart as above. TabPFN-3.5 (grey) and TabPFN-4 (red) rise together until 3.5 stops at 1M.</figcaption></figure>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Every model, every size</h2>
+  <p>All scores are Brier on a fixed 200k-row sample of the test winter, so lower is better. Climatology scores 0.123 and persistence (snow cover 7 days earlier) scores 0.147.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Model</th><th>100k</th><th>1M</th><th>10M</th><th>Full pool, 14.9M</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <figure class="card"><img src="tufte_terciles.png" alt="Four small slopegraphs by how often a station sees snow: TabPFN-4 gets worse in every group, most where snow is a toss-up (+0.019); LightGBM is flat"><figcaption>Stations grouped by how often they see snow. TabPFN-4 gets worse with more rows in every group, most where snow is a toss-up. LightGBM stays flat.</figcaption></figure>
+  <figure class="card" style="max-width:520px;margin-top:14px"><img src="tufte_reliability.png" alt="Reliability diagram at 10M rows: LightGBM near the diagonal, TabPFN-4 below it at high forecasts"><figcaption>At 10M, TabPFN-4 under-forecasts snow when its forecast is low and over-forecasts it when its forecast is high. Its bigger loss, though, is resolution: it got worse at telling snowy days from bare ones (.1401 to .1314), which this diagram can't show.</figcaption></figure>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Why it gets worse</h2>
+    <p>The same pattern shows on the other pre-registered checks. On stations the model never saw, the Brier score went from 0.1005 to 0.1120 (seed 0). On days with thin snow cover a week earlier (1 to 99 mm), where the forecast is hardest, it went from 0.206 to 0.226, while LightGBM scored about 0.199.</p>
+    <p>This was diagnosed on the 2023-24 validation winter, before scoring test. Extra rows from past winters let the model learn patterns specific to those winters, and those patterns don't carry over to a new one.</p>
+    <ul>
+      <li>LightGBM shows the same failure when it has extra capacity: with 90, 500 and 2,000 trees it scores 0.096, 0.103 and 0.110. Early stopping is what protects it.</li>
+      <li>Its percentages also drift further from reality (calibration error 0.0035 → 0.0074), and it gets worse at telling snowy days from snow-free ones (resolution 0.140 → 0.131.</li>
+      <li>Dropping the one feature that identifies the winter didn't fix it: 0.0995 at 100k and 0.108 at 1M.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>The forecast a forecaster would make <span class="pill">in progress</span></h2>
+    <p>On 18 Dec, a forecaster knows this winter's observations so far. Here the model is given the current winter up to the cutoff, plus 0, 100k or about 10M rows of history.</p>
+    <ul>
+      <li>This winter's data plus 100k of history beats 100k of history alone by 0.0034 Brier (CI 0.0020 to 0.0049).</li>
+      <li>This winter's data alone beat adding 100k of history on top, by 0.012 Brier (CI 0.003 to 0.022), but not on every date: at the 18 Dec cutoff, the one the map uses, adding history helped by 0.037.</li>
+      <li>Neither effect points the same way on every forecast date, so neither meets the pre-registered bar.</li>
+      <li>The three runs with 10M of history start after the API's daily limit resets tonight. The 2026 map follows on 21 Dec.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Setup</h2>
+  <ul>
+    <li><strong>Data:</strong> NOAA GHCN-Daily, US and Canada, 15 Nov to 15 Mar. The training pool is winters 2004-05 to 2022-23 (14.9M station-days), validation is 2023-24, and the test winter is 2024-25. 10% of stations are held out entirely.</li>
+    <li><strong>Task:</strong> will there be at least 25 mm (1 inch) of snow on the ground 7 days ahead? Features use only data up to 7 days before, and tests check for leaks.</li>
+    <li><strong>Sizes:</strong> nested random samples of 100k, 1M and 10M rows. TabPFN-4 and LightGBM run at every size, TabPFN-3.5 up to 1M.</li>
+    <li><strong>Hardware:</strong> TabPFN runs on Prior Labs' hosted API, whose hardware isn't disclosed. The client and LightGBM ran on x86_64 with 4 CPUs and 16 GB RAM. Times are client wall-clock, with fit and predict measured separately.</li>
+  </ul>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Cost and runtime on the hosted API</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Run</th><th>Fit</th><th>Predict 283k rows</th><th>Credits charged</th><th>Estimate</th></tr></thead>
+    <tbody id="cost"></tbody>
+  </table></div>
+  <p class="small" style="color:var(--mute)">Times are client wall-clock; Prior Labs' hardware isn't disclosed. The client was x86_64 with 4 CPUs and 16 GB RAM. *The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated: together they cost 8.42M credits, against estimates of 6.48M.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Caveats</h2>
+  <ul>
+    <li>There is one seed at 10M and two at 1M because of the credit budget. At 100k the three seeds range over 0.0022 (standard deviation 0.001), far smaller than the 0.012 gap. The headline CI is for seed 0.</li>
+    <li>The free baselines (not TabPFN) were scored once on the test winter during debugging, before pre-registration. This is disclosed.</li>
+    <li>Some stations skip zero snow-depth reports, which inflates the snow rate. We keep station-winters that report snow depth on at least 80% of their precipitation days.</li>
+    <li>We can't tell whether the API subsamples very large contexts, so we describe the 10M runs as "10M rows submitted". Predict time does grow with context size.</li>
+  </ul>
+  <h2 style="margin-top:1em">Rerun it</h2>
+  <p><code>pip install -r requirements.txt</code>, then <code>make all</code> rebuilds the data, features, tests, baselines and every chart from cached predictions, without calling the API. With a Prior Labs key set, <code>make full</code> re-runs the TabPFN models.</p>
+  <footer>Data: NOAA GHCN-Daily on AWS Open Data (public domain). Borders: Natural Earth (public domain). Menne et al. 2012, doi:10.1175/JTECH-D-11-00103.1. Snapshot of 5 Dec 2026.</footer>
+</div></section>
+
+<script>{
+const rows=[["TabPFN-4","0.1000","0.1070","0.1123",""],["TabPFN-3.5","0.0969","0.1059","",""],["TabPFN-4 without the winter-revealing feature","0.0995","0.1082","",""],["LightGBM, early stop on 2023-24","0.0949","0.0949","0.0946","0.0946"],["LightGBM, early stop on 2022-23","0.0950","0.0949","0.0946","0.0946"]];
+document.getElementById('tb').innerHTML=rows.map(r=>{const base=parseFloat(r[1]);return '<tr>'+r.map((c,i)=>'<td'+(i>1&&c&&parseFloat(c)>base+0.002?' class="worse"':'')+'>'+c+'</td>').join('')+'</tr>'}).join('');
+const cost=[["TabPFN-4, 100k","1.7 s","17 s","0.30M","0.30M"],["TabPFN-4, 1M","4.0 s","105 s","3.24M","3.24M"],["TabPFN-4, 10M","25.5 s","52 min","3.24M to 5.18M*","3.24M"],["TabPFN-3.5, 1M","3.1 s","36 min","3.24M to 5.18M*","3.24M"],["TabPFN-3.5, 100k","1.3 s","109 s","≈0.30M*","0.30M"],["LightGBM 100k / 1M / 10M / 14.9M (local)","6 / 14 / 128 / 180 s","< 1 s","none","none"]];
+document.getElementById('cost').innerHTML=cost.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+}
+{
+const REG={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",AB:"Alberta",BC:"British Columbia",MB:"Manitoba",NB:"New Brunswick",NL:"Newfoundland and Labrador",NS:"Nova Scotia",NT:"Northwest Territories",NU:"Nunavut",ON:"Ontario",PE:"Prince Edward Island",QC:"Quebec",SK:"Saskatchewan",YT:"Yukon"};
+const CAN=new Set(["AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT"]);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cv=document.getElementById("map"),fig=document.getElementById("mapfig"),sel=document.getElementById("reg"),tip=document.getElementById("tip");
+let S=[],cur="",pts=[],B={};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const col=p=>{const cs=getComputedStyle(document.querySelector(".mapbox"));const a=hex(cs.getPropertyValue("--lo").trim()||"#eef3f7"),b=hex(cs.getPropertyValue("--hi").trim()||"#08306b"),t=Math.max(0,Math.min(1,p));return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")})`};
+function bbox(list){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const s of list){x0=Math.min(x0,s.lo);x1=Math.max(x1,s.lo);y0=Math.min(y0,s.la);y1=Math.max(y1,s.la)}const px=Math.max(.6,(x1-x0)*.08),py=Math.max(.4,(y1-y0)*.08);return[x0-px,x1+px,y0-py,y1+py]}
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight,d=window.devicePixelRatio||1;cv.width=W*d;cv.height=H*d;
+  const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  if(!S.length)return;
+  const inReg=cur?S.filter(s=>s.r===cur):S.filter(s=>s.lo>-170&&s.lo<-50);
+  const outl=cur&&B[cur]?B[cur].flat().filter(p=>p[0]<0).map(p=>({lo:p[0],la:p[1]})):[];
+  let[x0,x1,y0,y1]=bbox(outl.length?outl.concat(inReg):inReg);const k=Math.cos(((y0+y1)/2)*Math.PI/180);
+  const sx=(x1-x0)*k,sy=y1-y0,sc=Math.min(W/sx,H/sy),ox=(W-sx*sc)/2,oy=(H-sy*sc)/2;
+  const P=s=>[ox+(s.lo-x0)*k*sc,oy+(y1-s.la)*sc];
+  const r=cur?Math.max(2.5,Math.min(6,sc*.06)):2.2;pts=[];
+  const ink=getComputedStyle(document.body).color;
+  const path=rings=>{g.beginPath();for(const rg of rings){if(rg.some(p=>p[0]>0))continue;rg.forEach((p,i)=>{const x=ox+(p[0]-x0)*k*sc,y=oy+(y1-p[1])*sc;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}};
+  g.lineJoin="round";g.globalAlpha=.2;g.strokeStyle=ink;g.lineWidth=.5;
+  for(const c in B){if(c===cur)continue;path(B[c]);g.stroke()}
+  if(cur&&B[cur]){const dk=matchMedia("(prefers-color-scheme: dark)").matches&&document.documentElement.dataset.theme!=="light"||document.documentElement.dataset.theme==="dark";path(B[cur]);g.globalAlpha=1;g.fillStyle=dk?"#1d3a2b":"#e3f4e6";g.fill();g.lineWidth=1.6;g.strokeStyle=dk?"#7fcf9a":"#3f8f5c";g.stroke()}
+  g.globalAlpha=1;
+  for(const s of S){const[x,y]=P(s);if(x<-5||y<-5||x>W+5||y>H+5)continue;const on=!cur||s.r===cur;
+    g.globalAlpha=on?1:.1;g.fillStyle=col(s.p);g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    if(on){g.strokeStyle="rgba(128,128,128,.35)";g.lineWidth=.5;g.stroke();pts.push([x,y,s])}
+    if(on&&s.s){g.strokeStyle="#d2332b";g.lineWidth=1.2;g.beginPath();g.arc(x,y,r+2,0,7);g.stroke()}}
+  g.globalAlpha=1;
+}
+function list(){
+  const inReg=cur?S.filter(s=>s.r===cur):S;const top=[...inReg].sort((a,b)=>b.p-a.p||b.c-a.c).slice(0,12);
+  document.getElementById("toptitle").textContent=(cur?REG[cur]||cur:"US and Canada")+": most often snowy at Christmas";
+  document.getElementById("toprows").innerHTML=top.map(s=>`<tr><td>${esc(s.n)}${s.s?'<span class="ring" title="snow on the ground in latest report"></span>':""}</td><td>${s.e==null?"":esc(s.e)+" m"}</td><td>${Math.round(s.p*100)}% <span class="dim">(${s.k} of ${s.c})</span></td></tr>`).join("");
+  const n=inReg.length,half=inReg.filter(s=>s.p>=.5).length,now=inReg.filter(s=>s.s).length;
+  document.getElementById("tiles").innerHTML=`<div><b>${Math.round(100*half/n)}%</b><span>of stations usually have snow at Christmas (in half or more of past reports)</span></div><div><b>${n.toLocaleString()}</b><span>stations in this area</span></div><div><b>${now.toLocaleString()}</b><span>had snow in their latest report</span></div>`;
+  document.getElementById("regsum").textContent=`"Reports with snow" counts the daily reports from 18 Dec to 1 Jan, 2004 to 2025, that showed at least 1 inch of snow on the ground. Ties are ordered by number of reports.`;
+}
+function setReg(v){cur=v;sel.value=v;try{history.replaceState(null,"",v?"#"+v.toLowerCase():location.pathname)}catch(e){}draw();list()}
+sel.addEventListener("change",()=>setReg(sel.value));
+fig.addEventListener("pointermove",e=>{const b=cv.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=null,bd=100;for(const[x,y,s]of pts){const dd=(x-mx)**2+(y-my)**2;if(dd<bd){bd=dd;best=s}}
+  if(!best){tip.hidden=true;return}tip.hidden=false;tip.textContent=`${best.n} (${best.r})${best.e!=null?", "+best.e+" m":""}: ${Math.round(best.p*100)}% of past Christmas-week reports had snow (${best.k} of ${best.c})${best.s?"; snow in latest report":""}`;
+  tip.style.left=Math.min(mx+12,b.width-230)+"px";tip.style.top=(my+12)+"px"});
+fig.addEventListener("pointerleave",()=>tip.hidden=true);
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1).toUpperCase();if(REG[h]&&h!==cur)setReg(h)});
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",draw);
+const ro=new ResizeObserver(draw);ro.observe(fig);
+document.getElementById("mapnote").textContent="Loading stations…";
+fetch("borders.json").then(r=>r.json()).then(b=>{B=b;draw()}).catch(()=>{});
+fetch("map_2026.json").then(r=>r.json()).then(d=>{S=d.stations;
+  const regs=[...new Set(S.map(s=>s.r))].filter(r=>REG[r]);
+  const opt=(arr,lab)=>`<optgroup label="${lab}">`+arr.sort((a,b)=>REG[a].localeCompare(REG[b])).map(r=>`<option value="${r}">${esc(REG[r])}</option>`).join("")+"</optgroup>";
+  sel.innerHTML='<option value="">All of the US and Canada</option>'+opt(regs.filter(r=>!CAN.has(r)),"United States")+opt(regs.filter(r=>CAN.has(r)),"Canada");
+  document.getElementById("mapnote").textContent=d.kind==="preview"?"Preview: historical odds, 2004 to 2025":"Forecast for 25 Dec 2026";
+  const h=location.hash.slice(1).toUpperCase();setReg(REG[h]?h:"")}).catch(()=>{document.getElementById("mapnote").textContent="Map data failed to load."});
+}
+</script>
+</body></html>
