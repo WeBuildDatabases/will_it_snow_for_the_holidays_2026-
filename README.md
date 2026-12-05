@@ -1,20 +1,91 @@
 # Will It Be a White Christmas? TabPFN-4 at 10M rows
 
-Entry for Prior Labs' Advent of TabPFN-4, Door 01 ("Go Big with TabPFN-4"). **Work in progress.**
+Entry for Prior Labs' Advent of TabPFN-4, Door 01 ("Go Big with TabPFN-4").
+**Draft. The current-winter arm and the 2026 map are still running.**
 
-Will there be at least an inch of snow on the ground a week from now? Across every
-US and Canadian weather station in NOAA GHCN-Daily, we test whether training
-TabPFN-4 on 10M station-days predicts this better than training on 100k or 1M, and
-where the gain comes from.
+Will there be at least an inch (25 mm) of snow on the ground a week from now? We
+predicted this for every US and Canadian weather station in NOAA GHCN-Daily, and asked
+whether training TabPFN-4 on 10M station-days beats training it on 100k.
 
-- **Pre-registration:** [PREREGISTRATION.md](PREREGISTRATION.md), committed before any TabPFN model was scored on the test sets. Commit hash: _added after commit_.
-- **Data:** NOAA GHCN-Daily on AWS Open Data (public domain), Parquet layout. Menne et al. (2012), doi:10.1175/JTECH-D-11-00103.1.
+## Headline (test winter 2024-25, pre-registered)
+
+**On a new winter, more past-winter rows made TabPFN-4 worse, not better.**
+
+| Model | 100k | 1M | 10M | Full pool (14.9M) |
+|---|---|---|---|---|
+| TabPFN-4 | **0.1000** ± 0.0011 (3 seeds) | 0.1070 (2 seeds) | 0.1123 (1 seed) | n/a (API max 10M) |
+| TabPFN-3.5 | 0.0969 ± 0.0003 (3 seeds) | 0.1059 | n/a (documented limit about 1M) | n/a |
+| LightGBM (early stop on 2023-24) | 0.0949 | 0.0949 | 0.0946 | 0.0946 |
+| LightGBM (early stop on 2022-23) | 0.0950 | 0.0949 | 0.0946 | 0.0946 |
+| Climatology | 0.1230 | | | |
+| Persistence (snow 7 days ago) | 0.1473 | | | |
+
+All values are Brier scores (lower is better) on a fixed sample of 200k test rows.
+
+- **TabPFN-4 at 10M vs 100k:** +0.0120 Brier, with a 95% paired bootstrap CI of +0.0114 to +0.0127 when resampling by station, and +0.0100 to +0.0139 when resampling by week × 5° region. That fails the pre-registered "scale helps" rule.
+- **Held-out stations:** the 729 stations never seen in training show the same pattern (0.1120 at 10M).
+- **LightGBM** is flat across sizes. A 0.0003 gain at 10M is within noise when resampling by region.
+
+![Brier vs training rows](results/fig_scaling.png)
+
+### Where it gets worse
+
+The loss is broad. It is largest at stations with a medium snow frequency, where the
+answer is least obvious, and smallest at stations where snow is rare.
+
+![Change vs 100k by station snow frequency](results/fig_terciles.png)
+
+### Why (diagnosed on the validation winter, before scoring test)
+
+More rows from past winters let the model fit patterns specific to those winters, and
+those patterns don't carry over to a new one.
+
+- LightGBM shows the same failure when it has extra capacity. At 1M rows with early stopping removed, 90, 500 and 2,000 trees score 0.096, 0.103 and 0.110.
+- LightGBM's early stopping protects it from this. TabPFN has no equivalent setting.
+- The model gets sharper and over-confident as rows grow: the calibration slope falls from 0.70 to 0.55.
+- Dropping the one feature that identifies the winter (`clim_n`) didn't fix it: 0.0995 at 100k and 0.1082 at 1M.
+
+See [PREREGISTRATION.md](PREREGISTRATION.md), section D1.
+
+## The operational forecast: current-winter context (D4, in progress)
+
+A forecaster issuing on 18 Dec knows everything observed so far this winter. In this
+setup, TabPFN-4's context is the current winter's rows up to the cutoff, plus 0,
+100k or about 10M rows of history.
+
+- **The current winter helps:** current winter + 100k history beats 100k history alone by 0.0034 Brier (CI −0.0049 to −0.0020, by region).
+- **Adding history on top of the current winter hurts:** current winter + 100k history is worse than the current winter alone by 0.0121 (CI 0.0031 to 0.0217).
+- **Neither effect points the same way at every issue date**, so neither passes the pre-registered rule.
+- The 10M-history runs are next.
+
+## Cost and runtime (hosted API)
+
+| Run | Fit (s) | Predict 283k rows (s) | Credits charged |
+|---|---|---|---|
+| TabPFN-4, 100k | 1.7 | 17 | 0.30M |
+| TabPFN-4, 1M | 4.0 | 105 | 3.24M |
+| TabPFN-4, 10M | 25.5 | 3,096 | 9.32M (estimate said 3.24M) |
+| TabPFN-3.5, 1M | 3.1 | 2,160 | 5.18M (estimate said 3.24M) |
+
+- Times are client wall-clock. Prior Labs' hardware isn't disclosed. The client was x86_64 with 4 CPUs and 15 GB RAM.
+- At 10M rows the client splits prediction into about 12 requests, which is why the actual charge is about three times `estimate_cost()`.
+- We can't tell whether the API subsamples very large contexts, so we describe the 10M runs as "10M rows submitted". Predict time does grow with context size.
+
+## Honest caveats
+
+- **Seeds:** there is one seed at 10M and two at 1M (budget). The 100k seed spread is 0.001, which is far smaller than the 0.012 gap.
+- **Test winter:** before pre-registration, the free baselines (not TabPFN) were scored once on the test winter during debugging. This is disclosed in the pre-registration.
+- **Labels:** stations that skip zero snow-depth reports inflate the snow rate. We keep station-winters that report snow depth on at least 80% of their precipitation days. The positive rate (about 40%) still varies by network.
+- **Changes after pre-registration:** the current-winter arm, the `no_climn` arm and the second LightGBM were added after seeing validation results and before any test scoring. All are listed in the pre-registration's Deviations section.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
-make all     # data, features, leakage tests, baselines, plots (no API calls)
+make all     # data, features, leakage tests, free baselines, plots; reuses cached TabPFN predictions
 export TABPFN_ACCESS_TOKEN=...   # your Prior Labs key; never commit it
 make full    # also re-runs the TabPFN models (uses API credits)
 ```
+
+- **Pre-registration:** commit `707e699`, with deviations in `34048e2`. Both were committed before any TabPFN model was scored on test.
+- **Data:** NOAA GHCN-Daily on AWS Open Data (public domain). Menne et al. (2012), doi:10.1175/JTECH-D-11-00103.1.
