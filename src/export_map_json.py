@@ -21,7 +21,7 @@ for r in m.itertuples():
         continue
     recs.append({"id": r.ID, "n": name, "r": reg, "la": round(r.lat, 3), "lo": round(r.lon, 3),
                  "e": round(float(elev)) if elev not in ("", "-999.9") else None,
-                 "p": round(float(r.p), 3), "s": int((r.v or 0) >= 25) if pd.notna(r.v) else 0})
+                 "p": round(float(r.p), 3), "k": int(round(r.p * r.n)), "c": int(r.n), "s": int((r.v or 0) >= 25) if pd.notna(r.v) else 0})
 out = {"kind": "preview" if "preview" in src.name else "forecast", "stations": recs}
 Path("results/map_2026.json").write_text(json.dumps(out, separators=(",", ":")))
 print(len(recs), "stations;", len({x['r'] for x in recs}), "regions")

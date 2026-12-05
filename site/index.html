@@ -53,6 +53,8 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 .toplist h3{font:600 17px/1.2 "Inter Tight",sans-serif;margin:2px 0 8px}
 .toplist td,.toplist th{padding:6px 6px;font-size:14px}
 .toplist td:first-child{white-space:normal}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.tiles div{background:var(--card,rgba(127,127,127,.08));border:1px solid rgba(127,127,127,.25);border-radius:8px;padding:8px 10px}.tiles b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif}.tiles span{font-size:12.5px;color:var(--mute)}
+.dim{color:var(--mute);font-size:12.5px}
 .ring{display:inline-block;width:9px;height:9px;border:1.5px solid var(--red);border-radius:50%;margin-left:5px;vertical-align:middle}
 @media(max-width:820px){.mapgrid{grid-template-columns:minmax(0,1fr)}#mapfig{height:320px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
@@ -80,8 +82,9 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
     <div class="mapgrid">
       <div class="fig" id="mapfig"><canvas id="map" role="img" aria-label="Map of station white-Christmas odds"></canvas><div id="tip" class="tip" hidden></div></div>
       <div class="toplist">
+        <div class="tiles" id="tiles"></div>
         <h3 id="toptitle">Most often snowy at Christmas</h3>
-        <table><thead><tr><th>Station</th><th>Elev.</th><th>Historical share</th></tr></thead><tbody id="toprows"></tbody></table>
+        <table><thead><tr><th>Station</th><th>Elev.</th><th>Reports with snow</th></tr></thead><tbody id="toprows"></tbody></table>
         <p class="small" id="regsum" style="color:var(--mute)"></p>
       </div>
     </div>
@@ -235,16 +238,17 @@ function draw(){
   g.globalAlpha=1;
 }
 function list(){
-  const inReg=cur?S.filter(s=>s.r===cur):S;const top=[...inReg].sort((a,b)=>b.p-a.p||(b.e??0)-(a.e??0)).slice(0,12);
+  const inReg=cur?S.filter(s=>s.r===cur):S;const top=[...inReg].sort((a,b)=>b.p-a.p||b.c-a.c).slice(0,12);
   document.getElementById("toptitle").textContent=(cur?REG[cur]||cur:"US and Canada")+": most often snowy at Christmas";
-  document.getElementById("toprows").innerHTML=top.map(s=>`<tr><td>${esc(s.n)}${s.s?'<span class="ring" title="snow on the ground in latest report"></span>':""}</td><td>${s.e==null?"":esc(s.e)+" m"}</td><td>${Math.round(s.p*100)}%</td></tr>`).join("");
+  document.getElementById("toprows").innerHTML=top.map(s=>`<tr><td>${esc(s.n)}${s.s?'<span class="ring" title="snow on the ground in latest report"></span>':""}</td><td>${s.e==null?"":esc(s.e)+" m"}</td><td>${Math.round(s.p*100)}% <span class="dim">(${s.k} of ${s.c})</span></td></tr>`).join("");
   const n=inReg.length,half=inReg.filter(s=>s.p>=.5).length,now=inReg.filter(s=>s.s).length;
-  document.getElementById("regsum").textContent=`${n.toLocaleString()} stations here. ${Math.round(100*half/n)}% had snow in at least half of past Christmas-week reports. ${now.toLocaleString()} showed snow in their latest report. Ties are ordered by elevation.`;
+  document.getElementById("tiles").innerHTML=`<div><b>${Math.round(100*half/n)}%</b><span>of stations usually have snow at Christmas (in half or more of past reports)</span></div><div><b>${n.toLocaleString()}</b><span>stations in this area</span></div><div><b>${now.toLocaleString()}</b><span>had snow in their latest report</span></div>`;
+  document.getElementById("regsum").textContent=`"Reports with snow" counts the daily reports from 18 Dec to 1 Jan, 2004 to 2025, that showed at least 1 inch of snow on the ground. Ties are ordered by number of reports.`;
 }
 function setReg(v){cur=v;sel.value=v;try{history.replaceState(null,"",v?"#"+v.toLowerCase():location.pathname)}catch(e){}draw();list()}
 sel.addEventListener("change",()=>setReg(sel.value));
 fig.addEventListener("pointermove",e=>{const b=cv.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=null,bd=100;for(const[x,y,s]of pts){const dd=(x-mx)**2+(y-my)**2;if(dd<bd){bd=dd;best=s}}
-  if(!best){tip.hidden=true;return}tip.hidden=false;tip.textContent=`${best.n} (${best.r})${best.e!=null?", "+best.e+" m":""}: ${Math.round(best.p*100)}% of past Christmas-week reports had snow${best.s?"; snow in latest report":""}`;
+  if(!best){tip.hidden=true;return}tip.hidden=false;tip.textContent=`${best.n} (${best.r})${best.e!=null?", "+best.e+" m":""}: ${Math.round(best.p*100)}% of past Christmas-week reports had snow (${best.k} of ${best.c})${best.s?"; snow in latest report":""}`;
   tip.style.left=Math.min(mx+12,b.width-230)+"px";tip.style.top=(my+12)+"px"});
 fig.addEventListener("pointerleave",()=>tip.hidden=true);
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1).toUpperCase();if(REG[h]&&h!==cur)setReg(h)});
