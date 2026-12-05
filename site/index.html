@@ -45,7 +45,7 @@ footer{color:var(--mute);font-size:14px}
 select{font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
 select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 .mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
-#mapfig{position:relative;height:460px;overflow:hidden;background:light-dark(#fbfdfc,#0f1a17);border-radius:8px;touch-action:pan-y}
+#mapfig{position:relative;height:460px;overflow:hidden;background:light-dark(#ffffff,#0f1a17);border-radius:8px;touch-action:pan-y}
 #map{display:block;width:100%;height:100%}
 .legend{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:90px;height:10px;border-radius:3px;background:linear-gradient(90deg,var(--lo),var(--hi))}
 .mapbox{--lo:#eef3f7;--hi:#08306b}:root[data-theme=dark] .mapbox{--lo:#24323a;--hi:#8fd0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mapbox{--lo:#24323a;--hi:#8fd0ff}}
@@ -224,12 +224,12 @@ function draw(){
   const r=cur?Math.max(2.5,Math.min(6,sc*.06)):2.2;pts=[];
   const ink=getComputedStyle(document.body).color;
   const path=rings=>{g.beginPath();for(const rg of rings){if(rg.some(p=>p[0]>0))continue;rg.forEach((p,i)=>{const x=ox+(p[0]-x0)*k*sc,y=oy+(y1-p[1])*sc;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}};
-  g.lineJoin="round";g.globalAlpha=.35;g.strokeStyle=ink;g.lineWidth=.6;
+  g.lineJoin="round";g.globalAlpha=.2;g.strokeStyle=ink;g.lineWidth=.5;
   for(const c in B){if(c===cur)continue;path(B[c]);g.stroke()}
-  if(cur&&B[cur]){path(B[cur]);g.globalAlpha=.06;g.fillStyle=ink;g.fill();g.globalAlpha=.9;g.lineWidth=2;g.strokeStyle=ink;g.stroke()}
+  if(cur&&B[cur]){const dk=matchMedia("(prefers-color-scheme: dark)").matches&&document.documentElement.dataset.theme!=="light"||document.documentElement.dataset.theme==="dark";path(B[cur]);g.globalAlpha=1;g.fillStyle=dk?"#1d3a2b":"#e3f4e6";g.fill();g.lineWidth=1.6;g.strokeStyle=dk?"#7fcf9a":"#3f8f5c";g.stroke()}
   g.globalAlpha=1;
   for(const s of S){const[x,y]=P(s);if(x<-5||y<-5||x>W+5||y>H+5)continue;const on=!cur||s.r===cur;
-    g.globalAlpha=on?1:.18;g.fillStyle=col(s.p);g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    g.globalAlpha=on?1:.1;g.fillStyle=col(s.p);g.beginPath();g.arc(x,y,r,0,7);g.fill();
     if(on){g.strokeStyle="rgba(128,128,128,.35)";g.lineWidth=.5;g.stroke();pts.push([x,y,s])}
     if(on&&s.s){g.strokeStyle="#d2332b";g.lineWidth=1.2;g.beginPath();g.arc(x,y,r+2,0,7);g.stroke()}}
   g.globalAlpha=1;
