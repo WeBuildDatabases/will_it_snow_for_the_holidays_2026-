@@ -37,6 +37,7 @@ a{color:inherit;text-underline-offset:3px}
 .pill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:light-dark(#fff3cd,#3a3214);color:light-dark(#6b5200,#f2d675)}
 .scroll{overflow-x:auto}
 footer{color:var(--mute);font-size:14px}
+.herovid{margin:18px 0 6px;max-width:760px}.herovid video{display:block;width:100%;height:auto;border-radius:10px;background:#0b1830}.herovid figcaption{font-size:13px;color:#cfe0d6;margin-top:6px}
 @media(max-width:820px){.grid,.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 .mapbox{background:var(--card);border-radius:10px;padding:14px;color:var(--ink)}
@@ -63,6 +64,8 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
   <h1>Will it snow where you are on Christmas?</h1>
   <p class="lede"><strong>The contest finding:</strong> on a new winter, training TabPFN-4 on 10M rows made its snow forecasts worse than training on 100k. <a href="#finding">Jump to the results</a>.</p>
   <p class="lede"><span class="pill">Preview until 21 Dec</span> A map of white-Christmas odds at 13,456 US and Canadian weather stations. On 21 Dec it will be replaced by a TabPFN-4 forecast using data through 18 Dec. This preview used no API credits.</p>
+  <figure class="herovid"><video controls muted loop playsinline preload="metadata" poster="video_poster.jpg" width="960" height="540" aria-label="15-second animation of historical white-Christmas odds across the US and Canada"><source src="white_christmas_web.mp4" type="video/mp4">Your browser can't play this video.</video>
+  <figcaption>15-second animation of historical white-Christmas odds (no sound).</figcaption></figure>
   <div class="card" style="margin-bottom:14px;padding:14px 18px;color:var(--ink)">
     <strong>How to read this map</strong>
     <ul style="margin:.4em 0 0">
