@@ -28,6 +28,24 @@ All values are Brier scores (lower is better) on a fixed sample of 200k test row
 
 ![Brier vs training rows](results/fig_scaling.png)
 
+## TabPFN-3.5 vs TabPFN-4: what the 10× buys here
+
+TabPFN-4's headline capability is context size: 10M rows against TabPFN-3.5's limit of
+about 1M. On the same data and the same nested samples:
+
+| Training rows | TabPFN-3.5 | TabPFN-4 | 4 minus 3.5 (95% CI, by station) |
+|---|---|---|---|
+| 100k (3 seeds) | 0.0969 | 0.1000 | +0.0030 (0.0028 to 0.0033) |
+| 1M (1 seed) | 0.1059 | 0.1070 | +0.0014 (0.0011 to 0.0018) |
+| 10M | over its limit | 0.1123 | n/a |
+
+- At the sizes both can run, TabPFN-3.5 is slightly but clearly better.
+- TabPFN-4 is far faster to predict at 1M: 105 s against 36 min.
+- TabPFN-4 is the only one that reaches 10M, and on this task 10M didn't help.
+- Both versions lose accuracy with more past-winter rows in the same way.
+
+![TabPFN-3.5 vs TabPFN-4](results/fig_v35_vs_v4.png)
+
 ### Where it gets worse
 
 The loss is broad. It is largest at stations with a medium snow frequency, where the

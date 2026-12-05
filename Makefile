@@ -30,5 +30,6 @@ tabpfn:
 plots:
 	$(PY) src/analyze.py
 	$(PY) src/analyze.py --cw
+	$(PY) src/plot_versions.py
 clean:
 	rm -rf data results/dev
