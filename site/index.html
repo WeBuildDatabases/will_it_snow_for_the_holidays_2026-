@@ -60,8 +60,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 <section class="band hero"><div class="wrap">
   <h1>Will it snow where you are on Christmas?</h1>
   <p class="lede"><strong>The contest finding:</strong> on a new winter, training TabPFN-4 on 10M rows made its snow forecasts worse than training on 100k. <a href="#finding">Jump to the results</a>.</p>
-  <p class="lede"><span class="pill">Preview until 21 Dec</span> A map of white-Christmas odds at 13,456 US and Canadian weather stations. On 21 Dec it will be replaced by a TabPFN-4 forecast using data through 18 Dec.</p>
-  <p>Each dot is a station, shaded by how often it historically had at least an inch of snow on the ground between 18 Dec and 1 Jan (winters 2004-05 to 2025-26, at least 20 reports). Red rings mark stations reporting snow on the ground in their latest report, which runs up to 3 Dec. The 7-day TabPFN-4 forecast replaces this map on 21 Dec, using data through 18 Dec. This preview used no API credits.</p>
+  <p class="lede"><span class="pill">Preview until 21 Dec</span> A map of white-Christmas odds at 13,456 US and Canadian weather stations. On 21 Dec it will be replaced by a TabPFN-4 forecast using data through 18 Dec. This preview used no API credits.</p>
   <div class="card" style="margin-bottom:14px;padding:14px 18px;color:var(--ink)">
     <strong>How to read this map</strong>
     <ul style="margin:.4em 0 0">
@@ -195,7 +194,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
   </ul>
   <h2 style="margin-top:1em">Rerun it</h2>
   <p><code>pip install -r requirements.txt</code>, then <code>make all</code> rebuilds the data, features, tests, baselines and every chart from cached predictions, without calling the API. With a Prior Labs key set, <code>make full</code> re-runs the TabPFN models.</p>
-  <footer>Data: NOAA GHCN-Daily on AWS Open Data (public domain). Menne et al. 2012, doi:10.1175/JTECH-D-11-00103.1. Snapshot of 5 Dec 2026.</footer>
+  <footer>Data: NOAA GHCN-Daily on AWS Open Data (public domain). Borders: Natural Earth (public domain). Menne et al. 2012, doi:10.1175/JTECH-D-11-00103.1. Snapshot of 5 Dec 2026.</footer>
 </div></section>
 
 <script>{
@@ -209,7 +208,7 @@ const REG={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",C
 const CAN=new Set(["AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT"]);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cv=document.getElementById("map"),fig=document.getElementById("mapfig"),sel=document.getElementById("reg"),tip=document.getElementById("tip");
-let S=[],cur="",pts=[];
+let S=[],cur="",pts=[],B={};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const col=p=>{const cs=getComputedStyle(document.querySelector(".mapbox"));const a=hex(cs.getPropertyValue("--lo").trim()||"#eef3f7"),b=hex(cs.getPropertyValue("--hi").trim()||"#08306b"),t=Math.max(0,Math.min(1,p));return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")})`};
 function bbox(list){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const s of list){x0=Math.min(x0,s.lo);x1=Math.max(x1,s.lo);y0=Math.min(y0,s.la);y1=Math.max(y1,s.la)}const px=Math.max(.6,(x1-x0)*.08),py=Math.max(.4,(y1-y0)*.08);return[x0-px,x1+px,y0-py,y1+py]}
@@ -218,10 +217,17 @@ function draw(){
   const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
   if(!S.length)return;
   const inReg=cur?S.filter(s=>s.r===cur):S.filter(s=>s.lo>-170&&s.lo<-50);
-  let[x0,x1,y0,y1]=bbox(inReg);const k=Math.cos(((y0+y1)/2)*Math.PI/180);
+  const outl=cur&&B[cur]?B[cur].flat().filter(p=>p[0]<0).map(p=>({lo:p[0],la:p[1]})):[];
+  let[x0,x1,y0,y1]=bbox(outl.length?outl.concat(inReg):inReg);const k=Math.cos(((y0+y1)/2)*Math.PI/180);
   const sx=(x1-x0)*k,sy=y1-y0,sc=Math.min(W/sx,H/sy),ox=(W-sx*sc)/2,oy=(H-sy*sc)/2;
   const P=s=>[ox+(s.lo-x0)*k*sc,oy+(y1-s.la)*sc];
   const r=cur?Math.max(2.5,Math.min(6,sc*.06)):2.2;pts=[];
+  const ink=getComputedStyle(document.body).color;
+  const path=rings=>{g.beginPath();for(const rg of rings){if(rg.some(p=>p[0]>0))continue;rg.forEach((p,i)=>{const x=ox+(p[0]-x0)*k*sc,y=oy+(y1-p[1])*sc;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}};
+  g.lineJoin="round";g.globalAlpha=.35;g.strokeStyle=ink;g.lineWidth=.6;
+  for(const c in B){if(c===cur)continue;path(B[c]);g.stroke()}
+  if(cur&&B[cur]){path(B[cur]);g.globalAlpha=.06;g.fillStyle=ink;g.fill();g.globalAlpha=.9;g.lineWidth=2;g.strokeStyle=ink;g.stroke()}
+  g.globalAlpha=1;
   for(const s of S){const[x,y]=P(s);if(x<-5||y<-5||x>W+5||y>H+5)continue;const on=!cur||s.r===cur;
     g.globalAlpha=on?1:.18;g.fillStyle=col(s.p);g.beginPath();g.arc(x,y,r,0,7);g.fill();
     if(on){g.strokeStyle="rgba(128,128,128,.35)";g.lineWidth=.5;g.stroke();pts.push([x,y,s])}
@@ -245,6 +251,7 @@ window.addEventListener("hashchange",()=>{const h=location.hash.slice(1).toUpper
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",draw);
 const ro=new ResizeObserver(draw);ro.observe(fig);
 document.getElementById("mapnote").textContent="Loading stations…";
+fetch("borders.json").then(r=>r.json()).then(b=>{B=b;draw()}).catch(()=>{});
 fetch("map_2026.json").then(r=>r.json()).then(d=>{S=d.stations;
   const regs=[...new Set(S.map(s=>s.r))].filter(r=>REG[r]);
   const opt=(arr,lab)=>`<optgroup label="${lab}">`+arr.sort((a,b)=>REG[a].localeCompare(REG[b])).map(r=>`<option value="${r}">${esc(REG[r])}</option>`).join("")+"</optgroup>";
