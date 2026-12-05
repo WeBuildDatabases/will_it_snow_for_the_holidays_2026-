@@ -3,11 +3,6 @@
 <title>White Christmas results</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a forecaster's verification report, plain and exact.
-   IDEA: a weather-service bulletin: finding up top, the chart that proves it, ruled tables.
-   PICTURE: the scaling chart, large, beside the headline numbers.
-   COLOUR and TYPE: deep pine ground for the first band, snow white below, one red accent for "worse"; Inter Tight + Inter.
-   LAYOUT: finding band, figure row, ruled table, mechanism, current winter, caveats. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#11201c,#e8f0ec);--mute:light-dark(#53645f,#9fb2ab);--rule:light-dark(#d9e2de,#24352f);--pine:#0f3b32;--snow:#f2f7f4;--red:#d2332b;--card:light-dark(#f4f8f6,#13211d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -58,23 +53,16 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 .dim{color:var(--mute);font-size:12.5px}
 .ring{display:inline-block;width:9px;height:9px;border:1.5px solid var(--red);border-radius:50%;margin-left:5px;vertical-align:middle}
 @media(max-width:820px){.mapgrid{grid-template-columns:minmax(0,1fr)}#mapfig{height:320px}}
+@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}.tiles div{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:baseline;gap:10px;padding:6px 10px}.tiles b{font-size:22px}}
+.figpair{display:grid;gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.figpair{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.stack td::before{font-weight:400}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
   <h1>Will it snow where you are on Christmas?</h1>
-  <p class="lede"><strong>The contest finding:</strong> on a new winter, training TabPFN-4 on 10M rows made its snow forecasts worse than training on 100k. <a href="#finding">Jump to the results</a>.</p>
+  <p class="lede"><strong>Contest finding:</strong> on a new winter, training TabPFN-4 on 10M rows made its snow forecasts worse than training on 100k. <a href="#finding">Jump to the results</a>.</p>
   <p class="lede"><span class="pill">Preview until 21 Dec</span> A map of white-Christmas odds at 13,456 US and Canadian weather stations. On 21 Dec it will be replaced by a TabPFN-4 forecast using data through 18 Dec. This preview used no API credits.</p>
   <figure class="herovid"><video controls muted loop playsinline preload="metadata" poster="video_poster.jpg" width="960" height="540" aria-label="15-second animation of historical white-Christmas odds across the US and Canada"><source src="white_christmas_web.mp4" type="video/mp4">Your browser can't play this video.</video>
-  <figcaption>15-second animation of historical white-Christmas odds (no sound).</figcaption></figure>
-  <div class="card" style="margin-bottom:14px;padding:14px 18px;color:var(--ink)">
-    <strong>How to read this map</strong>
-    <ul style="margin:.4em 0 0">
-      <li><strong>Each dot is a weather station.</strong></li>
-      <li><strong>Blue shade:</strong> how often that station had at least 1 inch of snow on the ground around Christmas (18 Dec to 1 Jan) over the last 22 winters (2004 to 2025). Darkest means nearly every report showed snow, palest means almost none did. It's a share of past daily reports, not a forecast probability.</li>
-      <li><strong>Red ring:</strong> the station's latest report (25 Nov to 3 Dec) showed at least 1 inch of snow. No ring can also mean no recent report: only 4,991 stations reported in that window.</li>
-      <li><strong>This is a history-based preview, not a forecast.</strong> The real forecast comes on 21 Dec.</li>
-    </ul>
-  </div>
+  <figcaption>15-second animation of historical white-Christmas odds (no sound). Its city figures are historical frequencies from NOAA (1991–2020) and Environment Canada, not a forecast, so they won't match the station dots below exactly.</figcaption></figure>
   <div class="mapbox">
     <div class="maptools">
       <label for="reg">Zoom to a state or province</label>
@@ -93,21 +81,29 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
     </div>
     <noscript><img src="fig_preview_map_2026.png" alt="Static preview map" style="width:100%"></noscript>
   </div>
+  <div class="card" style="margin-top:14px;padding:14px 18px;color:var(--ink)">
+    <strong>How to read this map</strong>
+    <ul style="margin:.4em 0 0">
+      <li><strong>Each dot is a weather station.</strong></li>
+      <li><strong>Blue shade:</strong> how often that station had at least 1 inch of snow on the ground around Christmas (18 Dec to 1 Jan) over the last 22 winters (2004 to 2025). Darkest means nearly every report showed snow, palest means almost none did. It's a share of past daily reports, not a forecast probability.</li>
+      <li><strong>Red ring:</strong> the station's latest report (25 Nov to 3 Dec) showed at least 1 inch of snow. No ring can also mean no recent report: only 4,991 stations reported in that window.</li>
+      <li><strong>This is a history-based preview, not a forecast.</strong> The real forecast comes on 21 Dec.</li>
+    </ul>
+  </div>
 </div></section>
 
 <section class="band"><div class="wrap grid">
   <div>
-    <h2 id="finding">On a new winter, more rows made TabPFN-4 worse</h2>
-    <div class="chartswitch" style="font-size:13px;margin:10px 0 0">Chart style: <strong>current</strong> · <a href="tufte.html#finding">Tufte-style draft</a></div>
-    <p >We predicted whether there will be at least an inch of snow on the ground 7 days ahead, at every US and Canadian weather station. Scored on the 2024-25 winter, which the models never saw, TabPFN-4 trained on 10M station-days did worse than when trained on 100k. LightGBM stayed flat.</p>
+    <h2 id="finding">On a new winter, more rows made TabPFN&#8209;4 worse</h2>
+    <p>We predicted whether there will be at least an inch of snow on the ground 7 days ahead, at every US and Canadian weather station. Scored on the 2024-25 winter, which no model trained on, TabPFN-4 trained on 10M station-days did worse than when trained on 100k. LightGBM stayed flat.</p>
     <div class="figs" style="border-top-color:var(--rule)">
       <div><div class="big">0.100</div><div class="small" style="color:var(--mute)">Brier at 100k (3 seeds)</div></div>
       <div><div class="big" style="color:var(--red)">0.112</div><div class="small" style="color:var(--mute)">Brier at 10M (1 seed)</div></div>
-      <div><div class="big">+0.012</div><div class="small" style="color:var(--mute)">10M vs 100k, 95% CI 0.010 to 0.014</div></div>
+      <div><div class="big">+0.012</div><div class="small" style="color:var(--mute)">10M vs 100k, seed 0. 95% CI 0.010 to 0.014 (week × region blocks; 0.011 to 0.013 by station)</div></div>
     </div>
-    <p class="small" style="color:var(--mute)">Draft entry for Advent of TabPFN-4, Door 01. Pre-registered at commit 707e699, with changes in 34048e2, before any test scoring. <a href="https://github.com/WeBuildDatabases/will_it_snow_for_the_holidays_2026-/pull/2">Code and write-up (PR 2)</a>.</p>
+    <p class="small" style="color:var(--mute)">Entry for Advent of TabPFN-4, Door 01. Pre-registered at commit 707e699, with changes in 34048e2, before any TabPFN model was scored on the test winter. <a href="https://github.com/WeBuildDatabases/will_it_snow_for_the_holidays_2026-">Code and write-up</a>.</p>
   </div>
-  <figure class="card"><img src="fig_scaling.png" alt="Brier score against training rows: TabPFN-4 and 3.5 rise with rows, LightGBM flat near 0.095"></figure>
+  <figure class="card"><picture><source media="(max-width:600px)" srcset="tufte_scaling_phone.png"><img src="tufte_scaling.png" alt="Slopegraph of Brier score at 100k, 1M and 10M rows: TabPFN-4 rises from 0.1000 to 0.1123, TabPFN-3.5 from 0.0969 to 0.1059 at 1M, LightGBM flat at 0.0949 to 0.0946"></picture><figcaption>Each dot is one seed. TabPFN-4 at 10M has one seed, shown hollow.</figcaption></figure>
 </div></section>
 
 <section class="band" style="padding-top:28px;padding-bottom:0"><div class="wrap">
@@ -118,9 +114,9 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
   </div>
 </div></section>
 
-<section class="band"><div class="wrap grid">
-  <div>
-    <h2>TabPFN-3.5 vs TabPFN-4: what the 10× buys here</h2>
+<section class="band"><div class="wrap">
+  <div style="max-width:760px">
+    <h2>TabPFN&#8209;4 against TabPFN&#8209;3.5</h2>
     <p>TabPFN-4's new capability is the context size: 10M rows against TabPFN-3.5's limit of about 1M. On this task that extra room didn't help. At the sizes both models can run, 3.5 was slightly more accurate, and TabPFN-4 predicted about 20× faster at 1M rows (105 s vs 36 min), though the 3.5 timings were taken while another job was running.</p>
     <div class="scroll"><table class="stack">
       <thead><tr><th>Training rows</th><th>TabPFN-3.5</th><th>TabPFN-4</th><th>4 minus 3.5 (95% CI)</th></tr></thead>
@@ -130,13 +126,12 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
         <tr><td>10M</td><td>over its limit</td><td>0.1123</td><td></td></tr>
       </tbody>
     </table></div>
-    <p class="small" style="color:var(--mute)">Paired bootstrap resampled by station. Both versions lose accuracy with more past-winter rows in the same way, so this isn't new in version 4. At 1M, prediction took 36 min with 3.5 against 105 s with 4.</p>
+    <p class="small" style="color:var(--mute)">Paired bootstrap resampled by station. Both versions lose accuracy with more past-winter rows in the same way, so this isn't new in version 4.</p>
   </div>
-  <figure class="card"><img src="fig_v35_vs_v4.png" alt="Brier against training rows for TabPFN-3.5 and TabPFN-4, with LightGBM for reference"></figure>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Every model, every size</h2>
+  <h2>All Brier scores</h2>
   <p>All scores are Brier on a fixed 200k-row sample of the test winter, so lower is better. Climatology scores 0.123 and persistence (snow cover 7 days earlier) scores 0.147.</p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Model</th><th>100k</th><th>1M</th><th>10M</th><th>Full pool, 14.9M</th></tr></thead>
@@ -144,30 +139,30 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
   </table></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap two">
-  <figure class="card"><img src="fig_terciles.png" alt="Brier change versus 100k by station snow frequency"><figcaption>The loss is broadest at stations where snow is a toss-up, and smallest where it is rare. LightGBM barely moves.</figcaption></figure>
-  <figure class="card"><img src="fig_reliability.png" alt="Reliability diagram"><figcaption>At 10M, TabPFN-4 under-forecasts snow when its forecast is low and over-forecasts it when its forecast is high. LightGBM stays near the diagonal.</figcaption></figure>
+<section class="band" style="padding-top:0"><div class="wrap figpair">
+  <figure class="card"><picture><source media="(max-width:600px)" srcset="tufte_terciles_phone.png"><img src="tufte_terciles.png" alt="Four small slopegraphs by how often a station sees snow: TabPFN-4 gets worse in every group, most where snow is a toss-up (+0.019); LightGBM is flat"></picture><figcaption>Stations grouped by how often they see snow. TabPFN-4 gets worse with more rows in every group, most where snow is a toss-up. Where snow is rare, the pre-registered headline group, the change is small (+0.003). LightGBM stays flat.</figcaption></figure>
+  <figure class="card"><picture><source media="(max-width:600px)" srcset="tufte_reliability_phone.png"><img src="tufte_reliability.png" alt="Reliability diagram at 10M rows: LightGBM near the diagonal, TabPFN-4 below it at high forecasts"></picture><figcaption>At 10M, TabPFN-4 under-forecasts snow when its forecast is low and over-forecasts it when its forecast is high. Its bigger loss is resolution: it got worse at telling snowy days from bare ones (0.140 to 0.131), which this diagram can't show.</figcaption></figure>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap two">
   <div>
-    <h2>Why it gets worse</h2>
+    <h2>Why we think it gets worse</h2>
     <p>The same pattern shows on the other pre-registered checks. On stations the model never saw, the Brier score went from 0.1005 to 0.1120 (seed 0). On days with thin snow cover a week earlier (1 to 99 mm), where the forecast is hardest, it went from 0.206 to 0.226, while LightGBM scored about 0.199.</p>
-    <p>This was diagnosed on the 2023-24 validation winter, before scoring test. Extra rows from past winters let the model learn patterns specific to those winters, and those patterns don't carry over to a new one.</p>
+    <p>This was diagnosed on the 2023-24 validation winter, before scoring test. Our reading: extra rows from past winters let the model fit patterns specific to those winters, and those patterns don't carry over to a new one.</p>
     <ul>
       <li>LightGBM shows the same failure when it has extra capacity: with 90, 500 and 2,000 trees it scores 0.096, 0.103 and 0.110. Early stopping is what protects it.</li>
-      <li>Its percentages also drift further from reality (calibration error 0.0035 → 0.0074), and it gets worse at telling snowy days from snow-free ones (resolution 0.140 → 0.131.</li>
+      <li>TabPFN-4's percentages drift further from reality (calibration error 0.0035 to 0.0074), and it gets worse at telling snowy days from bare ones (resolution 0.140 to 0.131).</li>
       <li>Dropping the one feature that identifies the winter didn't fix it: 0.0995 at 100k and 0.108 at 1M.</li>
     </ul>
   </div>
   <div>
-    <h2>The forecast a forecaster would make <span class="pill">in progress</span></h2>
+    <h2>Adding the current winter's data <span class="pill">in progress</span></h2>
     <p>On 18 Dec, a forecaster knows this winter's observations so far. Here the model is given the current winter up to the cutoff, plus 0, 100k or about 10M rows of history.</p>
     <ul>
-      <li>This winter's data plus 100k of history beats 100k of history alone by 0.0034 Brier (CI 0.0020 to 0.0049).</li>
-      <li>This winter's data alone beat adding 100k of history on top, by 0.012 Brier (CI 0.003 to 0.022), but not on every date: at the 18 Dec cutoff, the one the map uses, adding history helped by 0.037.</li>
+      <li>On 4 of the 5 forecast dates in the 2024-25 test winter, that winter's data plus 100k of history beat 100k of history alone by 0.0034 Brier (CI 0.0020 to 0.0049).</li>
+      <li>That winter's data alone beat adding 100k of history on top, by 0.012 Brier (CI 0.003 to 0.022), but not on every date: at the 18 Dec cutoff, the one the map uses, adding history helped by 0.037.</li>
       <li>Neither effect points the same way on every forecast date, so neither meets the pre-registered bar.</li>
-      <li>The three runs with 10M of history start after the API's daily limit resets tonight. The 2026 map follows on 21 Dec.</li>
+      <li>The three runs with 10M of history are next. The 2026 map follows on 21 Dec.</li>
     </ul>
   </div>
 </div></section>
@@ -188,14 +183,15 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
     <thead><tr><th>Run</th><th>Fit</th><th>Predict 283k rows</th><th>Credits charged</th><th>Estimate</th></tr></thead>
     <tbody id="cost"></tbody>
   </table></div>
-  <p class="small" style="color:var(--mute)">Times are client wall-clock; Prior Labs' hardware isn't disclosed. The client was x86_64 with 4 CPUs and 16 GB RAM. *The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated: together they cost 8.42M credits, against estimates of 6.48M.</p>
+  <p class="small" style="color:var(--mute)">Times are client wall-clock; Prior Labs' hardware isn't disclosed. *The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated: together they cost 8.42M credits, against estimates of 6.48M. The TabPFN-3.5 100k run also overlapped another job, so its charge is approximate.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>Caveats</h2>
   <ul>
+    <li>The test is one winter. The 2023-24 validation winter showed the same direction.</li>
     <li>There is one seed at 10M and two at 1M because of the credit budget. At 100k the three seeds range over 0.0022 (standard deviation 0.001), far smaller than the 0.012 gap. The headline CI is for seed 0.</li>
-    <li>The free baselines (not TabPFN) were scored once on the test winter during debugging, before pre-registration. This is disclosed.</li>
+    <li>The free baselines (not TabPFN) were scored once on the test winter during debugging, before pre-registration.</li>
     <li>Some stations skip zero snow-depth reports, which inflates the snow rate. We keep station-winters that report snow depth on at least 80% of their precipitation days.</li>
     <li>We can't tell whether the API subsamples very large contexts, so we describe the 10M runs as "10M rows submitted". Predict time does grow with context size.</li>
   </ul>
@@ -205,9 +201,9 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 </div></section>
 
 <script>{
-const rows=[["TabPFN-4","0.1000","0.1070","0.1123",""],["TabPFN-3.5","0.0969","0.1059","",""],["TabPFN-4 without the winter-revealing feature","0.0995","0.1082","",""],["LightGBM, early stop on 2023-24","0.0949","0.0949","0.0946","0.0946"],["LightGBM, early stop on 2022-23","0.0950","0.0949","0.0946","0.0946"]];
+const rows=[["TabPFN-4 (mean of 3 / 2 / 1 seeds)","0.1000","0.1070","0.1123",""],["TabPFN-3.5","0.0969","0.1059","",""],["TabPFN-4 without the winter-revealing feature (seed 0; with it: 0.1003, 0.1074)","0.0995","0.1082","",""],["LightGBM, early stop on 2023-24","0.0949","0.0949","0.0946","0.0946"],["LightGBM, early stop on 2022-23","0.0950","0.0949","0.0946","0.0946"]];
 document.getElementById('tb').innerHTML=rows.map(r=>{const base=parseFloat(r[1]);return '<tr>'+r.map((c,i)=>'<td'+(i>1&&c&&parseFloat(c)>base+0.002?' class="worse"':'')+'>'+c+'</td>').join('')+'</tr>'}).join('');
-const cost=[["TabPFN-4, 100k","1.7 s","17 s","0.30M","0.30M"],["TabPFN-4, 1M","4.0 s","105 s","3.24M","3.24M"],["TabPFN-4, 10M","25.5 s","52 min","3.24M to 5.18M*","3.24M"],["TabPFN-3.5, 1M","3.1 s","36 min","3.24M to 5.18M*","3.24M"],["TabPFN-3.5, 100k","1.3 s","109 s","≈0.30M*","0.30M"],["LightGBM 100k / 1M / 10M / 14.9M (local)","6 / 14 / 128 / 180 s","< 1 s","none","none"]];
+const cost=[["TabPFN-4, 100k","1.7 s","17 s","0.30M","0.30M"],["TabPFN-4, 1M","4.0 s","105 s","3.24M","3.24M"],["TabPFN-4, 10M","25.5 s","52 min","3.24M to 5.18M*","3.24M"],["TabPFN-3.5, 100k","1.3 s","109 s","≈0.30M*","0.30M"],["TabPFN-3.5, 1M","3.1 s","36 min","3.24M to 5.18M*","3.24M"],["LightGBM 100k / 1M / 10M / 14.9M (local)","6 / 14 / 128 / 180 s","< 1 s","none","none"]];
 document.getElementById('cost').innerHTML=cost.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
 }
 {

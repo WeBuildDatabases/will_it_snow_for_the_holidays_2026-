@@ -69,25 +69,29 @@ def slopegraph(ax, s, lines, ylo, yhi, label_left=True, names=True, seeds=True, 
     ax.set_xticks([]); ax.set_yticks([]); ax.spines["left"].set_visible(False)
 
 
-def fig_scaling(s):
-    fig, ax = plt.subplots(figsize=(6.2, 3.7))
+def fig_scaling(s, phone=False):
+    fig, ax = plt.subplots(figsize=(4.1, 4.3) if phone else (6.2, 3.7))
     slopegraph(ax, s, [("lightgbm", "LightGBM", DARK, 1.0), ("tabpfn35", "TabPFN-3.5", MID, 1.0),
                        ("tabpfn4", "TabPFN-4", ACC, 1.8)], 0.0905, 0.1145)
     for i, h in enumerate(HEAD):
         ax.text(i, 0.1145, h, ha="center", va="bottom", fontsize=10, color="#333")
     t4 = s[s.model == "tabpfn4"].groupby("n_train").brier.mean()
     ax.annotate(f"+{t4[10_000_000] - t4[100_000]:.3f} from 100k to 10M\n(worse; lower is better)",
-                xy=(1.5, (t4[1_000_000] + t4[10_000_000]) / 2), xytext=(0.55, 0.1115),
+                xy=(1.5, (t4[1_000_000] + t4[10_000_000]) / 2), xytext=(0.15 if phone else 0.55, 0.1115),
                 fontsize=9, color=ACC, style="italic", ha="left",
                 arrowprops=dict(arrowstyle="-", lw=0.5, color=ACC))
     ax.text(1.08, 0.1035, "TabPFN-3.5\nstops at 1M", fontsize=8.5, color=MID, style="italic", va="top")
     ax.text(2, 0.1094, "1 seed", fontsize=8, color=ACC, ha="center", va="top")
-    ax.text(-0.3, 0.0906, "Brier score on the 2024-25 winter. Dots are seeds; lines join their means.\n"
-            "Off scale: climatology .1230, persistence .1473.", fontsize=8, color="#666", va="bottom")
-    fig.tight_layout(pad=0.4); fig.savefig(R / "tufte_scaling.png"); plt.close(fig)
+    note = ("Brier score on the 2024-25 winter. Dots are seeds;\nlines join their means. Off scale: climatology .1230,\npersistence .1473."
+            if phone else "Brier score on the 2024-25 winter. Dots are seeds; lines join their means.\n"
+            "Off scale: climatology .1230, persistence .1473.")
+    ax.text(-0.3, 0.0906 if not phone else 0.0884, note, fontsize=8, color="#666", va="bottom")
+    if phone:
+        ax.set_ylim(0.0880, 0.1145); ax.set_xlim(-0.45, 3.1)
+    fig.tight_layout(pad=0.4); fig.savefig(R / ("tufte_scaling_phone.png" if phone else "tufte_scaling.png")); plt.close(fig)
 
 
-def fig_terciles(sl):
+def fig_terciles(sl, phone=False):
     sl = sl[sl.slice == "snow_tercile"].copy()
     sl["model"] = sl.key.str.rsplit("_", n=2).str[0]
     sl["n_train"] = sl.key.str.rsplit("_", n=2).str[1].astype(int)
@@ -95,7 +99,8 @@ def fig_terciles(sl):
     order = [("rare", "snow rare"), ("medium", "snow a toss-up"), ("common", "snow common"),
              ("no history", "no snow history")]
     span = 0.034
-    fig, axes = plt.subplots(1, 4, figsize=(7.4, 2.9))
+    fig, axes = plt.subplots(2, 2, figsize=(4.2, 5.0)) if phone else plt.subplots(1, 4, figsize=(7.4, 2.9))
+    axes = axes.ravel()
     for i, (ax, (v, title)) in enumerate(zip(axes, order)):
         g = sl[sl.value == v]
         gm = g.groupby(["model", "n_train"]).brier.mean()
@@ -112,15 +117,15 @@ def fig_terciles(sl):
                 color=ACC, fontsize=8.5, style="italic", ha="center")
         ax.text(0, lo - pad * 0.9, "100k", ha="center", fontsize=7.5, color="#777")
         ax.text(2, lo - pad * 0.9, "10M", ha="center", fontsize=7.5, color="#777")
-    fig.text(0.01, 0.02, "Each panel spans the same Brier range (.034), so slopes compare across panels.",
+    fig.text(0.01, 0.02, "Each panel spans the same Brier range (.034),\nso slopes compare across panels." if phone else "Each panel spans the same Brier range (.034), so slopes compare across panels.",
              fontsize=7.5, color="#777")
     y0 = axes[0].get_ylim()[0]
     axes[0].text(1, y0 + span * 0.30, "TabPFN-4", color=ACC, fontsize=9, ha="center")
     axes[0].text(1, y0 + span * 0.18, "LightGBM", color=DARK, fontsize=9, ha="center")
-    fig.tight_layout(pad=0.4, w_pad=0.6, rect=(0, 0.05, 1, 1)); fig.savefig(R / "tufte_terciles.png"); plt.close(fig)
+    fig.tight_layout(pad=0.4, w_pad=0.6, rect=(0, 0.07 if phone else 0.05, 1, 1)); fig.savefig(R / ("tufte_terciles_phone.png" if phone else "tufte_terciles.png")); plt.close(fig)
 
 
-def fig_reliability():
+def fig_reliability(phone=False):
     cfg = yaml.safe_load(open("config.yaml"))
     info = station_info(cfg, "test")[["ID", "t", "y_snow"]]
     bins = np.linspace(0, 1, 11)
@@ -129,7 +134,7 @@ def fig_reliability():
         d = pd.read_parquet(R / "preds" / f"cls_{k}_test.parquet").merge(info, on=["ID", "t"])
         b = np.clip(np.digitize(d.pred, bins) - 1, 0, 9)
         curves[k] = d.assign(b=b).groupby("b").agg(p=("pred", "mean"), y=("y_snow", "mean"), n=("y_snow", "size"))
-    fig, ax = plt.subplots(figsize=(4.4, 4.4))
+    fig, ax = plt.subplots(figsize=(3.7, 3.9) if phone else (4.4, 4.4))
     ax.plot([0, 1], [0, 1], color="#bbb", lw=0.5, zorder=1)
     ax.text(0.8, 0.84, "perfect", rotation=45, fontsize=8, color="#999", ha="center")
     for k, c, lw in [("tabpfn4_100000_0", LIGHT, 0.8), ("lightgbm_100000_0", LIGHT, 0.8)]:
@@ -156,14 +161,16 @@ def fig_reliability():
             fontsize=8, color="#444", va="top", family="STIXGeneral")
     ax.text(1, -0.16, "Dot area = share of forecasts in that bin.", fontsize=7.5, color="#777", ha="right",
             transform=ax.transData)
-    fig.tight_layout(pad=0.4); fig.savefig(R / "tufte_reliability.png"); plt.close(fig)
+    fig.tight_layout(pad=0.4); fig.savefig(R / ("tufte_reliability_phone.png" if phone else "tufte_reliability.png")); plt.close(fig)
 
 
 def main():
     s = pd.read_csv(R / "summary.csv")
-    fig_scaling(s)
-    fig_terciles(pd.read_csv(R / "slices.csv"))
-    fig_reliability()
+    sl = pd.read_csv(R / "slices.csv")
+    for phone in (False, True):
+        fig_scaling(s, phone)
+        fig_terciles(sl, phone)
+        fig_reliability(phone)
 
 
 if __name__ == "__main__":
