@@ -121,9 +121,9 @@ def main() -> None:
     for model, g in agg.groupby("model"):
         if g.n_train.nunique() > 1 and model not in ("climatology", "persistence"):
             ax.errorbar(g.n_train, g["mean"], yerr=g["std"].fillna(0), marker="o", label=model, capsize=3)
-    for model in ("climatology", "persistence"):
+    for model, ls in (("climatology", "--"), ("persistence", ":")):
         if model in agg.model.values:
-            ax.axhline(agg.loc[agg.model == model, "mean"].iloc[0], ls="--", lw=1, label=model)
+            ax.axhline(agg.loc[agg.model == model, "mean"].iloc[0], ls=ls, lw=1, color="gray", label=model)
     ax.set_xscale("log"); ax.set_xlabel("training rows"); ax.set_ylabel(f"Brier ({eval_set})")
     ax.legend(); fig.tight_layout(); fig.savefig(root / "fig_scaling.png", dpi=150)
 
@@ -141,11 +141,33 @@ def main() -> None:
         for n in sorted(g.n_train.unique())[1:]:
             d = g[g.n_train == n].set_index("value").brier - base
             ax.bar([order.index(v) + 0.25 * (np.log10(n) - 6) for v in d.index], d.values, width=0.22,
-                   label=f"{n/1e6:g}M vs 100k")
+                   label=("full pool" if n > 1e7 else f"{n/1e6:g}M") + " vs 100k")
         ax.axhline(0, color="k", lw=0.8); ax.set_xticks(range(4)); ax.set_xticklabels(order)
         ax.set_title(model); ax.legend(fontsize=8)
     axes[0].set_ylabel("Brier change (positive = worse)")
     fig.tight_layout(); fig.savefig(root / "fig_terciles.png", dpi=150)
+
+    # Reliability diagram + Brier decomposition (Murphy), seed 0 runs.
+    bins = np.linspace(0, 1, 11)
+    dec = []
+    fig, ax = plt.subplots(figsize=(4.6, 4.4))
+    ax.plot([0, 1], [0, 1], color="gray", lw=0.8)
+    for k in [k for k in keys if k.endswith("_0") and k.rsplit("_", 2)[0] in ("tabpfn4", "lightgbm")]:
+        p, y = df[k].to_numpy(), df.y.to_numpy()
+        b = np.clip(np.digitize(p, bins) - 1, 0, 9)
+        g = pd.DataFrame({"b": b, "p": p, "y": y}).groupby("b").agg(p=("p", "mean"), y=("y", "mean"), n=("y", "size"))
+        ybar = y.mean()
+        rel = float((g.n * (g.p - g.y) ** 2).sum() / len(y))
+        res = float((g.n * (g.y - ybar) ** 2).sum() / len(y))
+        dec.append(dict(key=k, brier=brier(y, p), reliability=rel, resolution=res, uncertainty=ybar * (1 - ybar)))
+        if k.rsplit("_", 2)[1] in ("100000", "10000000"):
+            m_, n_ = k.rsplit("_", 2)[:2]
+            ax.plot(g.p, g.y, marker="o", ms=3, label=f"{m_} {int(n_)/1e6:g}M")
+    ax.set_xlabel("predicted probability"); ax.set_ylabel("observed frequency")
+    ax.set_title("Reliability (test)"); ax.legend(fontsize=8)
+    fig.tight_layout(); fig.savefig(root / "fig_reliability.png", dpi=150)
+    pd.DataFrame(dec).to_csv(root / "brier_decomposition.csv", index=False)
+    print(pd.DataFrame(dec).round(4).to_string(index=False))
     print("wrote", root)
 
 

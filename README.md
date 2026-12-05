@@ -45,6 +45,22 @@ those patterns don't carry over to a new one.
 - The model gets sharper and over-confident as rows grow: the calibration slope falls from 0.70 to 0.55.
 - Dropping the one feature that identifies the winter (`clim_n`) didn't fix it: 0.0995 at 100k and 0.1082 at 1M.
 
+On test, the extra rows make TabPFN-4 both less calibrated and less able to separate
+snowy from snow-free days. In the Brier decomposition below, lower reliability error
+is better and higher resolution is better.
+
+| Run | Reliability error | Resolution |
+|---|---|---|
+| TabPFN-4, 100k | 0.0035 | 0.1401 |
+| TabPFN-4, 1M | 0.0053 | 0.1344 |
+| TabPFN-4, 10M | 0.0074 | 0.1314 |
+| LightGBM, 10M | 0.0013 | 0.1441 |
+
+At 10M it under-forecasts snow in the low-probability bins and over-forecasts it in
+the high ones.
+
+![Reliability](results/fig_reliability.png)
+
 See [PREREGISTRATION.md](PREREGISTRATION.md), section D1.
 
 ## The operational forecast: current-winter context (D4, in progress)
