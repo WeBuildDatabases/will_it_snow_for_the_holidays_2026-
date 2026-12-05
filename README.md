@@ -51,11 +51,11 @@ about 1M. On the same data and the same nested samples:
 | Training rows | TabPFN-3.5 | TabPFN-4 | 4 minus 3.5 (95% CI, by station) |
 |---|---|---|---|
 | 100k (3 seeds) | 0.0969 | 0.1000 | +0.0030 (0.0028 to 0.0033) |
-| 1M (1 seed) | 0.1059 | 0.1070 | +0.0014 (0.0011 to 0.0018) |
+| 1M (seed 0) | 0.1059 | 0.1074 | +0.0014 (0.0011 to 0.0018) |
 | 10M | over its limit | 0.1123 | n/a |
 
 - At the sizes both can run, TabPFN-3.5 is slightly but clearly better.
-- TabPFN-4 is far faster to predict at 1M: 105 s against 36 min.
+- TabPFN-4 is far faster to predict at 1M: 105 s against 36 min. The 3.5 run overlapped with another job, though, so treat the ratio as rough.
 - TabPFN-4 is the only one that reaches 10M, and on this task 10M didn't help.
 - Both versions lose accuracy with more past-winter rows in the same way.
 
@@ -113,16 +113,16 @@ setup, TabPFN-4's context is the current winter's rows up to the cutoff, plus 0,
 |---|---|---|---|
 | TabPFN-4, 100k | 1.7 | 17 | 0.30M |
 | TabPFN-4, 1M | 4.0 | 105 | 3.24M |
-| TabPFN-4, 10M | 25.5 | 3,096 | 9.32M (estimate said 3.24M) |
-| TabPFN-3.5, 1M | 3.1 | 2,160 | 5.18M (estimate said 3.24M) |
+| TabPFN-4, 10M | 25.5 | 3,096 | 3.24M to 5.18M* |
+| TabPFN-3.5, 1M | 3.1 | 2,160 | 3.24M to 5.18M* |
 
-- Times are client wall-clock. Prior Labs' hardware isn't disclosed. The client was x86_64 with 4 CPUs and 15 GB RAM.
-- At 10M rows the client splits prediction into about 12 requests, which is why the actual charge is about three times `estimate_cost()`.
+- Times are client wall-clock. Prior Labs' hardware isn't disclosed. The client was x86_64 with 4 CPUs and 16 GB RAM. LightGBM, run locally, took 6 s, 14 s, 128 s and 180 s to fit at 100k, 1M, 10M and 14.9M rows.
+- *The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated. Together they cost 8.42M credits, against estimates of 6.48M. The TabPFN-3.5 timings were also taken while another job was running.
 - We can't tell whether the API subsamples very large contexts, so we describe the 10M runs as "10M rows submitted". Predict time does grow with context size.
 
 ## Honest caveats
 
-- **Seeds:** there is one seed at 10M and two at 1M (budget). The 100k seed spread is 0.001, which is far smaller than the 0.012 gap.
+- **Seeds:** there is one seed at 10M and two at 1M (budget). At 100k the three seeds range over 0.0022, far smaller than the 0.012 gap. The headline CI is for seed 0.
 - **Test winter:** before pre-registration, the free baselines (not TabPFN) were scored once on the test winter during debugging. This is disclosed in the pre-registration.
 - **Labels:** stations that skip zero snow-depth reports inflate the snow rate. We keep station-winters that report snow depth on at least 80% of their precipitation days. The positive rate (about 40%) still varies by network.
 - **Changes after pre-registration:** the current-winter arm, the `no_climn` arm and the second LightGBM were added after seeing validation results and before any test scoring. All are listed in the pre-registration's Deviations section.

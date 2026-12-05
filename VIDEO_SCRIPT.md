@@ -28,7 +28,7 @@ Narration runs at about 150 words a minute, for about 430 words in total. Lines 
 ### 1:55–2:20 · TabPFN-3.5 vs 4
 **On screen:** the 3.5 vs 4 chart with its dotted "3.5 limit" line, then the cost table.
 
-> "Against TabPFN-3.5 on the same samples, 3.5 was slightly more accurate, but TabPFN-4 predicted twenty times faster at a million rows: 105 seconds against 36 minutes. Only version 4 can reach ten million. And one practical surprise: at ten million rows, the actual charge was about three times the cost estimate, and we hit the daily usage limit. Check real charges, not just estimates."
+> "Against TabPFN-3.5 on the same samples, 3.5 was slightly more accurate, but TabPFN-4 predicted twenty times faster at a million rows: 105 seconds against 36 minutes. Only version 4 can reach ten million. And one practical lesson: the big runs cost more than the estimates, and we hit the daily usage limit. Check real charges, not just estimates."
 
 ### 2:20–2:45 · The forecast that matters
 **On screen:** the current-winter results, then the 2026 map. [after 21 Dec: swap the preview for the TabPFN-4 forecast map]
