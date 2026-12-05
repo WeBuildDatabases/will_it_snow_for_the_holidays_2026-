@@ -9,6 +9,12 @@ whether training TabPFN-4 on 10M station-days beats training it on 100k.
 
 ## Headline (test winter 2024-25, pre-registered)
 
+> **What is a Brier score?** Each day the model gives a chance of snow on the ground,
+> such as 90%. Afterwards we check what happened: 1 if there was snow, 0 if there
+> wasn't. The Brier score is the average of (chance − outcome)². 0 is perfect, and
+> lower is better. Saying 90% when it did snow costs 0.01; saying 90% when it didn't
+> costs 0.81. Always saying 50% scores 0.25.
+
 **On a new winter, more past-winter rows made TabPFN-4 worse, not better.**
 
 | Model | 100k | 1M | 10M | Full pool (14.9M) |
