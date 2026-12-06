@@ -152,6 +152,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
     <ul>
       <li>LightGBM shows the same failure when it has extra capacity: with 90, 500 and 2,000 trees it scores 0.096, 0.103 and 0.110. Early stopping is what protects it.</li>
       <li>TabPFN-4's percentages drift further from reality (calibration error 0.0035 to 0.0074), and it gets worse at telling snowy days from bare ones (resolution 0.140 to 0.131).</li>
+      <li>Training only on days near Christmas (1 Dec to 10 Jan) didn't fix it either: on those test days, 100k scored 0.116 and the whole 5.1M-row window 0.128. This check was added after the fact.</li>
       <li>Dropping the one feature that identifies the winter didn't fix it: 0.0995 at 100k and 0.108 at 1M.</li>
     </ul>
   </div>

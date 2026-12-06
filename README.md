@@ -107,6 +107,17 @@ setup, TabPFN-4's context is the current winter's rows up to the cutoff, plus 0,
 - **More history hurts here too:** current winter + 10M history is worse than current winter + 100k by 0.0133 (CI 0.0066 to 0.0213, by region), on all 3 issue dates tested (1 Dec, 18 Dec, 15 Jan). This is the only D4 contrast that passes the pre-registered same-sign rule.
 - **The 2026 map** will therefore use current winter + 100k history, the best setting at the 18 Dec cutoff (0.1008, against 0.1140 with 10M and 0.1379 with the current winter alone).
 
+## Post-hoc check: training only on days near Christmas (not pre-registered)
+
+Asked on 6 Dec: is the 10M loss caused by mixing November and March days into a Christmas forecast? We trained only on training-winter days from 1 Dec to 10 Jan (5.1M rows, so 10M isn't possible) and scored the 70,255 test rows in the same window (`src/window_test.py`, 2.33M credits, seed 0).
+
+| Training rows | TabPFN-4, window only | TabPFN-4, full winter | LightGBM, window only | LightGBM, full winter |
+|---|---|---|---|---|
+| 100k | 0.1156 | 0.1104 | 0.1045 | 0.1031 |
+| 5.1M (window) / 10M (full) | 0.1279 | 0.1206 | 0.1036 | 0.1023 |
+
+More rows still hurt TabPFN-4: +0.0122 Brier (95% CI 0.0112 to 0.0133, by station). Narrowing to near-Christmas days made it worse at both sizes. So month mixing isn't the cause, which fits the explanation that the model learns quirks of individual past winters.
+
 ## Cost and runtime (hosted API)
 
 | Run | Fit (s) | Predict 283k rows (s) | Credits charged |
