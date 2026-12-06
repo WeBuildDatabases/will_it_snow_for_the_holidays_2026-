@@ -258,12 +258,12 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
     <li><strong>Hardware:</strong> TabPFN runs on Prior Labs' hosted API, whose hardware isn't disclosed. The client and LightGBM ran on x86_64 with 4 CPUs and 16 GB RAM. Times are client wall-clock, with fit and predict measured separately.</li>
   </ul>
 
-  <h3>Cost and runtime on the hosted API</h3>
+  <h3>What it cost and how long it took</h3>
   <div class="scroll"><table class="stack">
-    <thead><tr><th>Run</th><th>Fit</th><th>Predict 283k rows</th><th>Credits charged</th><th>Estimate</th></tr></thead>
+    <thead><tr><th>Model and examples</th><th>Setup</th><th>Forecasting 283k days</th><th>Credits used</th></tr></thead>
     <tbody id="cost"></tbody>
   </table></div>
-  <p class="small" style="color:var(--mute)">*The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated: together they cost 8.42M credits, against estimates of 6.48M. Run alone, the second 10M seed was charged exactly its 3.24M estimate, so the excess most likely came from the overlap. One current-winter 10M run was lost to a machine restart after 2.15M credits were charged. The TabPFN-3.5 100k run also overlapped another job, so its charge is approximate.</p>
+  <p class="small" style="color:var(--mute)">TabPFN runs on Prior Labs&#8217; servers, and each run is paid for in credits. "Setup" is the time to send the examples; "forecasting" is the time to get answers back, measured from our side. Every charge matched Prior Labs&#8217; own estimate, except the starred runs. *Two big runs overlapped, so their bills couldn&#8217;t be told apart: together they cost 8.4M credits against an estimate of 6.5M. Run alone, the second 10M run cost exactly its 3.2M estimate, so the overlap most likely caused the extra. The TabPFN-3.5 timings were also taken while another job was running. One further run was lost to a machine restart after 2.2M credits were charged.</p>
 
   <h3>Caveats</h3>
   <ul>
@@ -283,7 +283,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 <script>{
 const rows=[["TabPFN-4 (mean of 3 / 3 / 2 seeds)","0.1000","0.1071","0.1117",""],["TabPFN-3.5","0.0969","0.1059","",""],["TabPFN-4 without the winter-revealing feature (seed 0; with it: 0.1003, 0.1074)","0.0995","0.1082","",""],["LightGBM, early stop on 2023-24","0.0949","0.0949","0.0946","0.0946"],["LightGBM, early stop on 2022-23","0.0950","0.0949","0.0946","0.0946"]];
 document.getElementById('tb').innerHTML=rows.map(r=>{const base=parseFloat(r[1]);return '<tr>'+r.map((c,i)=>'<td'+(i>1&&c&&parseFloat(c)>base+0.002?' class="worse"':'')+'>'+c+'</td>').join('')+'</tr>'}).join('');
-const cost=[["TabPFN-4, 100k","1.7 s","17 s","0.30M","0.30M"],["TabPFN-4, 1M","4.0 s","105 s","3.24M","3.24M"],["TabPFN-4, 10M (seed 0)","25.5 s","52 min","3.24M to 5.18M*","3.24M"],["TabPFN-4, 10M (seed 1, run alone)","22.9 s","52 min","3.24M","3.24M"],["TabPFN-4, current winter + 10M history (each of 3)","14 to 27 s","25 to 41 min (44k rows)","2.15M","2.15M"],["TabPFN-3.5, 100k","1.3 s","109 s","≈0.30M*","0.30M"],["TabPFN-3.5, 1M","3.1 s","36 min","3.24M to 5.18M*","3.24M"],["LightGBM 100k / 1M / 10M / 14.9M (local)","6 / 14 / 128 / 180 s","< 1 s","none","none"]];
+const cost=[["TabPFN-4, 100k examples","2 s","17 s","0.3M"],["TabPFN-4, 1M examples","4 s","1 min 45 s","3.2M"],["TabPFN-4, 10M examples (run 1)","26 s","52 min","3.2M to 5.2M*"],["TabPFN-4, 10M examples (run 2, run alone)","23 s","52 min","3.2M"],["TabPFN-4, this winter + 10M past examples (each of 3 runs, 44k days forecast)","14 to 27 s","25 to 41 min","2.2M"],["TabPFN-3.5, 100k examples","1 s","1 min 49 s","about 0.3M*"],["TabPFN-3.5, 1M examples","3 s","36 min","3.2M to 5.2M*"],["LightGBM on our own computer, 100k / 1M / 10M / 14.9M examples","6 s / 14 s / 2 min / 3 min","under 1 s","free"]];
 document.getElementById('cost').innerHTML=cost.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
 }
 {

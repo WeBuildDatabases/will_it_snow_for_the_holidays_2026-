@@ -190,18 +190,26 @@ Asked on 6 Dec: is the 10M loss caused by mixing November and March days into a 
 
 More rows still hurt TabPFN-4: +0.0122 Brier (95% CI 0.0112 to 0.0133, by station). Narrowing to near-Christmas days made it worse at both sizes. So month mixing isn't the cause, which fits the explanation that the model learns quirks of individual past winters.
 
-### Cost and runtime (hosted API)
+### What it cost and how long it took
 
-| Run | Fit (s) | Predict 283k rows (s) | Credits charged |
+TabPFN runs on Prior Labs' servers, and each run is paid for in credits. "Setup" is the
+time to send the examples; "forecasting" is the time to get answers back, measured from
+our side (their hardware isn't disclosed; our client was x86_64 with 4 CPUs and 16 GB RAM).
+
+| Model and examples | Setup | Forecasting 283k days | Credits used |
 |---|---|---|---|
-| TabPFN-4, 100k | 1.7 | 17 | 0.30M |
-| TabPFN-4, 1M | 4.0 | 105 | 3.24M |
-| TabPFN-4, 10M | 25.5 | 3,096 | 3.24M to 5.18M* |
-| TabPFN-3.5, 1M | 3.1 | 2,160 | 3.24M to 5.18M* |
+| TabPFN-4, 100k examples | 2 s | 17 s | 0.3M |
+| TabPFN-4, 1M examples | 4 s | 1 min 45 s | 3.2M |
+| TabPFN-4, 10M examples (run 1) | 26 s | 52 min | 3.2M to 5.2M* |
+| TabPFN-4, 10M examples (run 2, run alone) | 23 s | 52 min | 3.2M |
+| TabPFN-4, this winter + 10M past examples (each of 3 runs, 44k days forecast) | 14 to 27 s | 25 to 41 min | 2.2M |
+| TabPFN-3.5, 100k examples | 1 s | 1 min 49 s | about 0.3M* |
+| TabPFN-3.5, 1M examples | 3 s | 36 min | 3.2M to 5.2M* |
+| LightGBM on our own computer, 100k / 1M / 10M / 14.9M examples | 6 s / 14 s / 2 min / 3 min | under 1 s | free |
 
-- Times are client wall-clock. Prior Labs' hardware isn't disclosed. The client was x86_64 with 4 CPUs and 16 GB RAM. LightGBM, run locally, took 6 s, 14 s, 128 s and 180 s to fit at 100k, 1M, 10M and 14.9M rows.
-- *The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated. Together they cost 8.42M credits, against estimates of 6.48M. Run alone, the second 10M seed (6 Dec) was charged exactly its 3.24M estimate, and each current-winter 10M run 2.15M. One current-winter run was lost to a machine restart after 2.15M was charged. The TabPFN-3.5 timings were also taken while another job was running.
-- We can't tell whether the API subsamples very large contexts, so we describe the 10M runs as "10M rows submitted". Predict time does grow with context size.
+- Every charge matched Prior Labs' own estimate, except the starred runs.
+- *Two big runs overlapped, so their bills couldn't be told apart: together they cost 8.4M credits against an estimate of 6.5M. Run alone, the second 10M run cost exactly its 3.2M estimate, so the overlap most likely caused the extra. The TabPFN-3.5 timings were also taken while another job was running. One further run was lost to a machine restart after 2.2M credits were charged.
+- We can't tell whether the API samples down very large example sets, so we describe the 10M runs as "10M rows submitted". Forecasting time does grow with the number of examples.
 
 ### Honest caveats
 
