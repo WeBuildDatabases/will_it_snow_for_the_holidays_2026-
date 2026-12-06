@@ -121,13 +121,99 @@ def main() -> None:
     for model, g in agg.groupby("model"):
         if g.n_train.nunique() > 1 and model not in ("climatology", "persistence"):
             ax.errorbar(g.n_train, g["mean"], yerr=g["std"].fillna(0), marker="o", label=model, capsize=3)
-    for model in ("climatology", "persistence"):
+    for model, ls in (("climatology", "--"), ("persistence", ":")):
         if model in agg.model.values:
-            ax.axhline(agg.loc[agg.model == model, "mean"].iloc[0], ls="--", lw=1, label=model)
+            ax.axhline(agg.loc[agg.model == model, "mean"].iloc[0], ls=ls, lw=1, color="gray", label=model)
     ax.set_xscale("log"); ax.set_xlabel("training rows"); ax.set_ylabel(f"Brier ({eval_set})")
     ax.legend(); fig.tight_layout(); fig.savefig(root / "fig_scaling.png", dpi=150)
+
+    # Where does scale help or hurt? Brier change vs 100k by station snow tercile.
+    sld = pd.DataFrame(sl)
+    sld = sld[sld.slice == "snow_tercile"].copy()
+    sld["model"] = sld.key.str.rsplit("_", n=2).str[0]
+    sld["n_train"] = sld.key.str.rsplit("_", n=2).str[1].astype(int)
+    t = sld[sld.model.isin(["tabpfn4", "lightgbm"])].groupby(["model", "value", "n_train"]).brier.mean().reset_index()
+    order = ["rare", "medium", "common", "no history"]
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6), sharey=True)
+    for ax, model in zip(axes, ["tabpfn4", "lightgbm"]):
+        g = t[t.model == model]
+        base = g[g.n_train == 100000].set_index("value").brier
+        for n in sorted(g.n_train.unique())[1:]:
+            d = g[g.n_train == n].set_index("value").brier - base
+            ax.bar([order.index(v) + 0.25 * (np.log10(n) - 6) for v in d.index], d.values, width=0.22,
+                   label=("full pool" if n > 1e7 else f"{n/1e6:g}M") + " vs 100k")
+        ax.axhline(0, color="k", lw=0.8); ax.set_xticks(range(4)); ax.set_xticklabels(order)
+        ax.set_title(model); ax.legend(fontsize=8)
+    axes[0].set_ylabel("Brier change (positive = worse)")
+    fig.tight_layout(); fig.savefig(root / "fig_terciles.png", dpi=150)
+
+    # Reliability diagram + Brier decomposition (Murphy), seed 0 runs.
+    bins = np.linspace(0, 1, 11)
+    dec = []
+    fig, ax = plt.subplots(figsize=(4.6, 4.4))
+    ax.plot([0, 1], [0, 1], color="gray", lw=0.8)
+    for k in [k for k in keys if k.endswith("_0") and k.rsplit("_", 2)[0] in ("tabpfn4", "lightgbm")]:
+        p, y = df[k].to_numpy(), df.y.to_numpy()
+        b = np.clip(np.digitize(p, bins) - 1, 0, 9)
+        g = pd.DataFrame({"b": b, "p": p, "y": y}).groupby("b").agg(p=("p", "mean"), y=("y", "mean"), n=("y", "size"))
+        ybar = y.mean()
+        rel = float((g.n * (g.p - g.y) ** 2).sum() / len(y))
+        res = float((g.n * (g.y - ybar) ** 2).sum() / len(y))
+        dec.append(dict(key=k, brier=brier(y, p), reliability=rel, resolution=res, uncertainty=ybar * (1 - ybar)))
+        if k.rsplit("_", 2)[1] in ("100000", "10000000"):
+            m_, n_ = k.rsplit("_", 2)[:2]
+            ax.plot(g.p, g.y, marker="o", ms=3, label=f"{m_} {int(n_)/1e6:g}M")
+    ax.set_xlabel("predicted probability"); ax.set_ylabel("observed frequency")
+    ax.set_title("Reliability (test)"); ax.legend(fontsize=8)
+    fig.tight_layout(); fig.savefig(root / "fig_reliability.png", dpi=150)
+    pd.DataFrame(dec).to_csv(root / "brier_decomposition.csv", index=False)
+    print(pd.DataFrame(dec).round(4).to_string(index=False))
     print("wrote", root)
 
 
+
+def current_winter(root: Path = Path("results"), cfg_path: str = "config.yaml") -> None:
+    """D4: pooled Brier per rung/model with paired block-bootstrap CIs."""
+    cfg = yaml.safe_load(open(cfg_path))
+    files = glob.glob(str(root / "preds_cw" / "*.parquet"))
+    if not files:
+        return
+    rows = []
+    for f in files:
+        d, model, rung, seed = Path(f).stem.split("_")
+        rows.append(pd.read_parquet(f).assign(date=d, model=model, rung=rung))
+    p = pd.concat(rows)
+    path = cfg["paths"]["features"]
+    lab = duckdb.connect().sql(f"SELECT ID, t, y_snow AS y, lat, lon FROM '{path}' WHERE split='test'").df()
+    lab["t"] = pd.to_datetime(lab["t"])
+    p["t"] = pd.to_datetime(p["t"])
+    w = p.pivot_table(index=["date", "ID", "t"], columns=["model", "rung"], values="pred")
+    w.columns = [f"{m}_{r}" for m, r in w.columns]
+    w = w.reset_index().merge(lab, on=["ID", "t"])
+    w["region_week"] = (np.floor(w.lat / 5).astype(int).astype(str) + "_" + np.floor(w.lon / 5).astype(int).astype(str)
+                        + "_" + w.t.dt.isocalendar().week.astype(str))
+    rng = np.random.default_rng(1)
+    out = []
+    for m in p.model.unique():
+        pairs = [("cur100k", "hist100k"), ("cur100k", "cur0"), ("cur10M", "cur100k"), ("cur10M", "cur0")]
+        for a, b in pairs:
+            A, B = f"{m}_{a}", f"{m}_{b}"
+            if A not in w or B not in w:
+                continue
+            sub = w.dropna(subset=[A, B])
+            per_date = sub.groupby("date").apply(lambda g: brier(g.y, g[A]) - brier(g.y, g[B]), include_groups=False)
+            for blk in ("ID", "region_week"):
+                d, lo, hi = paired_boot(sub, A, B, blk, rng)
+                out.append(dict(model=m, a=a, b=b, block=blk, n=len(sub), dates=len(per_date),
+                                same_sign=bool((per_date < 0).all() or (per_date > 0).all()),
+                                diff=d, lo=lo, hi=hi, per_date=per_date.round(4).to_dict()))
+    pd.DataFrame(out).to_csv(root / "current_winter_ci.csv", index=False)
+    print(pd.DataFrame(out)[["model", "a", "b", "block", "dates", "same_sign", "diff", "lo", "hi"]].round(4).to_string(index=False))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--cw" in sys.argv:
+        current_winter()
+    else:
+        main()

@@ -190,3 +190,8 @@ Each TabPFN-4 fit at 1M rows or more costs about 2.0–4.0M credits, whatever th
 
 Regression is dropped (first in the cut order). If a quota increase arrives, extra 10M
 seeds come first.
+
+### D7. Seeds added after the quota increase (6 Dec 2026)
+
+Prior Labs raised the account's limit to 75M credits a month. Before any of these runs, we committed to adding TabPFN-4 at 10M seed 1 and 1M seed 2 to the primary ladder, and to reporting them whatever they showed. The primary comparison is now averaged over 2 seeds at 10M and 3 at 1M, as D2 originally planned for 3. Results: 10M seed 1 scored 0.1111 and 1M seed 2 scored 0.1072, so the conclusion is unchanged. The three D4 current-winter 10M runs (1 Dec, 18 Dec, 15 Jan) ran the same night.
+

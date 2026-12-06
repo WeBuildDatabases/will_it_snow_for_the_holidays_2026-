@@ -227,6 +227,7 @@ def main() -> None:
     ap.add_argument("--sizes", nargs="+", type=int)
     ap.add_argument("--seeds", nargs="+", type=int, default=[0])
     ap.add_argument("--feature-set", default="full", choices=list(FEATURE_SETS))
+    ap.add_argument("--results", help="results CSV (default results/results.csv)")
     ap.add_argument("--final", action="store_true",
                     help="score the held-out test sets (only after pre-registration)")
     args = ap.parse_args()
@@ -238,6 +239,8 @@ def main() -> None:
     global RESULTS, PREDS
     if not args.final:
         RESULTS, PREDS = Path("results/dev/results.csv"), Path("results/dev/preds")
+    if args.results:
+        RESULTS = Path(args.results)
     train, evals, val = load(cfg, eval_sets)
     print(f"train pool {len(train):,}; eval " + ", ".join(f"{k} {len(v):,}" for k, v in evals.items()))
     done = done_keys()

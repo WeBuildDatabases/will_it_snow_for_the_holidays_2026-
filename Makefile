@@ -15,12 +15,23 @@ test:
 	$(PY) -m pytest -q tests/
 baselines:
 	$(PY) src/run_experiments.py --final --models climatology persistence --sizes 100000
-	$(PY) src/run_experiments.py --final --models lightgbm --sizes 100000 1000000 10000000 20000000 --seeds 0 1 2
+	$(PY) src/run_experiments.py --final --models lightgbm lightgbm_es2022 --sizes 100000 1000000 10000000 20000000 --seeds 0 1 2
+	$(PY) src/run_experiments.py --final --models lightgbm --sizes 100000 1000000 --feature-set no_climn
+	$(PY) src/current_winter.py --models lightgbm --rungs cur0 cur100k hist100k cur10M
 tabpfn:
-	$(PY) src/run_experiments.py --final --models tabpfn4 --sizes 100000 1000000 10000000 --seeds 0 1 2
-	$(PY) src/run_experiments.py --final --models tabpfn35 --sizes 100000 --seeds 0 1 2
-	$(PY) src/run_experiments.py --final --models tabpfn35 --sizes 1000000 --seeds 0
+	$(PY) src/run_experiments.py --final --results results/results_tabpfn.csv --models tabpfn4 --sizes 100000 --seeds 0 1 2
+	$(PY) src/run_experiments.py --final --results results/results_tabpfn.csv --models tabpfn4 --sizes 1000000 --seeds 0 1
+	$(PY) src/run_experiments.py --final --results results/results_tabpfn.csv --models tabpfn4 --sizes 10000000 --seeds 0
+	$(PY) src/run_experiments.py --final --results results/results_tabpfn2.csv --models tabpfn35 --sizes 100000 --seeds 0 1 2
+	$(PY) src/run_experiments.py --final --results results/results_tabpfn2.csv --models tabpfn35 --sizes 1000000 --seeds 0
+	$(PY) src/run_experiments.py --final --results results/results_tabpfn2.csv --models tabpfn4 --sizes 100000 1000000 --feature-set no_climn
+	$(PY) src/current_winter.py --models tabpfn4 --rungs cur0 cur100k hist100k
+	$(PY) src/current_winter.py --models tabpfn4 --rungs cur10M --dates 2024-12-01 2024-12-18 2025-01-15
 plots:
-	@echo "plots: coming next (src/plots.py)"
+	$(PY) src/analyze.py
+	$(PY) src/analyze.py --cw
+	$(PY) src/plot_versions.py
+	PYTHONPATH=src $(PY) src/plot_tufte.py
+	$(PY) src/plot_how_it_works.py
 clean:
 	rm -rf data results/dev
