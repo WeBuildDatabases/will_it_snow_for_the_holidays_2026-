@@ -96,7 +96,7 @@ def timeline(ax, raw, phone):
 def step1(ax, q, fs):
     ax.text(0, 0.97, "1  What it knew on 18 Dec", fontsize=fs + 2, weight="bold", va="top")
     rows = [("Snow on the ground", "none"), ("New snow, past week", f"{q.snow_7d / 25.4:.1f} in"),
-            ("Average high, past week", f"{q.tmax_7d:.0f} °C"), ("Average low, past week", f"{q.tmin_7d:.0f} °C"),
+            ("Average high, past week", f"{q.tmax_7d * 9 / 5 + 32:.0f} °F"), ("Average low, past week", f"{q.tmin_7d * 9 / 5 + 32:.0f} °F"),
             ("Usually white at Christmas here", f"{q.clim_rate:.0%}")]
     for i, (k, v) in enumerate(rows):
         y = 0.76 - i * 0.12
