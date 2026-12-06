@@ -81,7 +81,9 @@ def fig_scaling(s, phone=False):
                 fontsize=9, color=ACC, style="italic", ha="left",
                 arrowprops=dict(arrowstyle="-", lw=0.5, color=ACC))
     ax.text(1.08, 0.1035, "TabPFN-3.5\nstops at 1M", fontsize=8.5, color=MID, style="italic", va="top")
-    ax.text(2, 0.1094, "1 seed", fontsize=8, color=ACC, ha="center", va="top")
+    n10 = ((s.model == "tabpfn4") & (s.n_train == 10_000_000)).sum()
+    if n10 == 1:
+        ax.text(2, 0.1094, "1 seed", fontsize=8, color=ACC, ha="center", va="top")
     note = ("Brier score on the 2024-25 winter. Dots are seeds;\nlines join their means. Off scale: climatology .1230,\npersistence .1473."
             if phone else "Brier score on the 2024-25 winter. Dots are seeds; lines join their means.\n"
             "Off scale: climatology .1230, persistence .1473.")

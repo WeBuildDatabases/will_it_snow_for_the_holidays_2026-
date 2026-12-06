@@ -1,7 +1,7 @@
 # Will It Be a White Christmas? TabPFN-4 at 10M rows
 
 Entry for Prior Labs' Advent of TabPFN-4, Door 01 ("Go Big with TabPFN-4").
-**Draft. The current-winter arm and the 2026 map are still running.**
+**Draft. The 2026 map is still to come (21 Dec).**
 
 Will there be at least an inch (25 mm) of snow on the ground a week from now? We
 predicted this for every US and Canadian weather station in NOAA GHCN-Daily, and asked
@@ -28,7 +28,7 @@ whether training TabPFN-4 on 10M station-days beats training it on 100k.
 
 | Model | 100k | 1M | 10M | Full pool (14.9M) |
 |---|---|---|---|---|
-| TabPFN-4 | **0.1000** ± 0.0011 (3 seeds) | 0.1070 (2 seeds) | 0.1123 (1 seed) | n/a (API max 10M) |
+| TabPFN-4 | **0.1000** ± 0.0011 (3 seeds) | 0.1071 ± 0.0004 (3 seeds) | 0.1117 ± 0.0008 (2 seeds) | n/a (API max 10M) |
 | TabPFN-3.5 | 0.0969 ± 0.0003 (3 seeds) | 0.1059 | n/a (documented limit about 1M) | n/a |
 | LightGBM (early stop on 2023-24) | 0.0949 | 0.0949 | 0.0946 | 0.0946 |
 | LightGBM (early stop on 2022-23) | 0.0950 | 0.0949 | 0.0946 | 0.0946 |
@@ -37,7 +37,7 @@ whether training TabPFN-4 on 10M station-days beats training it on 100k.
 
 All values are Brier scores (lower is better) on a fixed sample of 200k test rows.
 
-- **TabPFN-4 at 10M vs 100k:** +0.0120 Brier, with a 95% paired bootstrap CI of +0.0114 to +0.0127 when resampling by station, and +0.0100 to +0.0139 when resampling by week × 5° region. That fails the pre-registered "scale helps" rule.
+- **TabPFN-4 at 10M vs 100k:** +0.0111 Brier averaged over 2 seeds. Seed 0: +0.0120 (95% paired bootstrap CI +0.0113 to +0.0127 by station, +0.0100 to +0.0142 by week × 5° region). Seed 1: +0.0102 (+0.0095 to +0.0108 by station, +0.0084 to +0.0119 by region). That fails the pre-registered "scale helps" rule.
 - **Held-out stations:** the 729 stations never seen in training show the same pattern (0.1120 at 10M).
 - **LightGBM** is flat across sizes. A 0.0003 gain at 10M is within noise when resampling by region.
 
@@ -96,16 +96,16 @@ the high ones.
 
 See [PREREGISTRATION.md](PREREGISTRATION.md), section D1.
 
-## The operational forecast: current-winter context (D4, in progress)
+## The operational forecast: current-winter context (D4)
 
 A forecaster issuing on 18 Dec knows everything observed so far this winter. In this
 setup, TabPFN-4's context is the current winter's rows up to the cutoff, plus 0,
 100k or about 10M rows of history.
 
-- **The current winter helps:** current winter + 100k history beats 100k history alone by 0.0034 Brier (CI −0.0049 to −0.0020, by region).
-- **Adding history on top of the current winter hurts:** current winter + 100k history is worse than the current winter alone by 0.0121 (CI 0.0031 to 0.0217).
-- **Neither effect points the same way at every issue date**, so neither passes the pre-registered rule.
-- The 10M-history runs are next.
+- **The current winter helps a little:** current winter + 100k history beats 100k history alone by 0.0028 Brier (CI 0.0014 to 0.0042, by region), on 4 of 6 issue dates.
+- **Adding history on top of the current winter hurts on average:** current winter + 100k history is worse than the current winter alone by 0.0121 (CI 0.0030 to 0.0217), but helps at the 18 Dec cutoff by 0.037.
+- **More history hurts here too:** current winter + 10M history is worse than current winter + 100k by 0.0133 (CI 0.0066 to 0.0213, by region), on all 3 issue dates tested (1 Dec, 18 Dec, 15 Jan). This is the only D4 contrast that passes the pre-registered same-sign rule.
+- **The 2026 map** will therefore use current winter + 100k history, the best setting at the 18 Dec cutoff (0.1008, against 0.1140 with 10M and 0.1379 with the current winter alone).
 
 ## Cost and runtime (hosted API)
 
@@ -117,12 +117,12 @@ setup, TabPFN-4's context is the current winter's rows up to the cutoff, plus 0,
 | TabPFN-3.5, 1M | 3.1 | 2,160 | 3.24M to 5.18M* |
 
 - Times are client wall-clock. Prior Labs' hardware isn't disclosed. The client was x86_64 with 4 CPUs and 16 GB RAM. LightGBM, run locally, took 6 s, 14 s, 128 s and 180 s to fit at 100k, 1M, 10M and 14.9M rows.
-- *The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated. Together they cost 8.42M credits, against estimates of 6.48M. The TabPFN-3.5 timings were also taken while another job was running.
+- *The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated. Together they cost 8.42M credits, against estimates of 6.48M. Run alone, the second 10M seed (6 Dec) was charged exactly its 3.24M estimate, and each current-winter 10M run 2.15M. One current-winter run was lost to a machine restart after 2.15M was charged. The TabPFN-3.5 timings were also taken while another job was running.
 - We can't tell whether the API subsamples very large contexts, so we describe the 10M runs as "10M rows submitted". Predict time does grow with context size.
 
 ## Honest caveats
 
-- **Seeds:** there is one seed at 10M and two at 1M (budget). At 100k the three seeds range over 0.0022, far smaller than the 0.012 gap. The headline CI is for seed 0.
+- **Seeds:** there are two seeds at 10M and three at 1M. TabPFN-4 10M seed 1 and 1M seed 2 were added on 6 Dec after Prior Labs raised the quota (deviation D7), and are reported whatever they showed. At 100k the three seeds range over 0.0022, far smaller than the 0.011 gap.
 - **Test winter:** before pre-registration, the free baselines (not TabPFN) were scored once on the test winter during debugging. This is disclosed in the pre-registration.
 - **Labels:** stations that skip zero snow-depth reports inflate the snow rate. We keep station-winters that report snow depth on at least 80% of their precipitation days. The positive rate (about 40%) still varies by network.
 - **Changes after pre-registration:** the current-winter arm, the `no_climn` arm and the second LightGBM were added after seeing validation results and before any test scoring. All are listed in the pre-registration's Deviations section.

@@ -98,12 +98,12 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
     <p>We predicted whether there will be at least an inch of snow on the ground 7 days ahead, at every US and Canadian weather station. Scored on the 2024-25 winter, which no model trained on, TabPFN-4 trained on 10M station-days did worse than when trained on 100k. LightGBM stayed flat.</p>
     <div class="figs" style="border-top-color:var(--rule)">
       <div><div class="big">0.100</div><div class="small" style="color:var(--mute)">Brier at 100k (3 seeds)</div></div>
-      <div><div class="big" style="color:var(--red)">0.112</div><div class="small" style="color:var(--mute)">Brier at 10M (1 seed)</div></div>
-      <div><div class="big">+0.012</div><div class="small" style="color:var(--mute)">10M vs 100k, seed 0. 95% CI 0.010 to 0.014 (week × region blocks; 0.011 to 0.013 by station)</div></div>
+      <div><div class="big" style="color:var(--red)">0.112</div><div class="small" style="color:var(--mute)">Brier at 10M (2 seeds)</div></div>
+      <div><div class="big">+0.011</div><div class="small" style="color:var(--mute)">10M vs 100k, mean of 2 seeds. 95% CIs: seed 0, 0.010 to 0.014; seed 1, 0.008 to 0.012 (week × region blocks)</div></div>
     </div>
     <p class="small" style="color:var(--mute)">Entry for Advent of TabPFN-4, Door 01. Pre-registered at commit 707e699, with changes in 34048e2, before any TabPFN model was scored on the test winter. <a href="https://github.com/WeBuildDatabases/will_it_snow_for_the_holidays_2026-">Code and write-up</a>.</p>
   </div>
-  <figure class="card"><picture><source media="(max-width:600px)" srcset="tufte_scaling_phone.png"><img src="tufte_scaling.png" alt="Slopegraph of Brier score at 100k, 1M and 10M rows: TabPFN-4 rises from 0.1000 to 0.1123, TabPFN-3.5 from 0.0969 to 0.1059 at 1M, LightGBM flat at 0.0949 to 0.0946"></picture><figcaption>Each dot is one seed. TabPFN-4 at 10M has one seed, shown hollow.</figcaption></figure>
+  <figure class="card"><picture><source media="(max-width:600px)" srcset="tufte_scaling_phone.png"><img src="tufte_scaling.png" alt="Slopegraph of Brier score at 100k, 1M and 10M rows: TabPFN-4 rises from 0.1000 to 0.1117, TabPFN-3.5 from 0.0969 to 0.1059 at 1M, LightGBM flat at 0.0949 to 0.0946"></picture><figcaption>Each dot is one seed: three at 100k and 1M, two at 10M. TabPFN-3.5 at 1M has one seed, shown hollow.</figcaption></figure>
 </div></section>
 
 <section class="band" style="padding-top:28px;padding-bottom:0"><div class="wrap">
@@ -123,7 +123,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
       <tbody>
         <tr><td>100k (3 seeds)</td><td>0.0969</td><td>0.1000</td><td class="worse">+0.0030 (0.0028 to 0.0033)</td></tr>
         <tr><td>1M (seed 0)</td><td>0.1059</td><td>0.1074</td><td class="worse">+0.0014 (0.0011 to 0.0018)</td></tr>
-        <tr><td>10M</td><td>over its limit</td><td>0.1123</td><td></td></tr>
+        <tr><td>10M (2 seeds)</td><td>over its limit</td><td>0.1117</td><td></td></tr>
       </tbody>
     </table></div>
     <p class="small" style="color:var(--mute)">Paired bootstrap resampled by station. Both versions lose accuracy with more past-winter rows in the same way, so this isn't new in version 4.</p>
@@ -156,13 +156,13 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
     </ul>
   </div>
   <div>
-    <h2>Adding the current winter's data <span class="pill">in progress</span></h2>
+    <h2>Adding the current winter's data</h2>
     <p>On 18 Dec, a forecaster knows this winter's observations so far. Here the model is given the current winter up to the cutoff, plus 0, 100k or about 10M rows of history.</p>
     <ul>
-      <li>On 4 of the 5 forecast dates in the 2024-25 test winter, that winter's data plus 100k of history beat 100k of history alone by 0.0034 Brier (CI 0.0020 to 0.0049).</li>
+      <li>Adding that winter's data to 100k of history beat 100k of history alone by 0.0028 Brier (CI 0.0014 to 0.0042), but only on 4 of the 6 forecast dates.</li>
       <li>That winter's data alone beat adding 100k of history on top, by 0.012 Brier (CI 0.003 to 0.022), but not on every date: at the 18 Dec cutoff, the one the map uses, adding history helped by 0.037.</li>
-      <li>Neither effect points the same way on every forecast date, so neither meets the pre-registered bar.</li>
-      <li>The three runs with 10M of history are next. The 2026 map follows on 21 Dec.</li>
+      <li>Adding 10M rows of history instead of 100k made it worse on all 3 dates tested, by 0.013 Brier (CI 0.007 to 0.021). This is the only current-winter result that meets the pre-registered bar, and it matches the main finding.</li>
+      <li>So the 21 Dec map will use that winter's data plus 100k of history, the best setting at the 18 Dec cutoff (Brier 0.101 against 0.114 with 10M).</li>
     </ul>
   </div>
 </div></section>
@@ -183,14 +183,14 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
     <thead><tr><th>Run</th><th>Fit</th><th>Predict 283k rows</th><th>Credits charged</th><th>Estimate</th></tr></thead>
     <tbody id="cost"></tbody>
   </table></div>
-  <p class="small" style="color:var(--mute)">Times are client wall-clock; Prior Labs' hardware isn't disclosed. *The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated: together they cost 8.42M credits, against estimates of 6.48M. The TabPFN-3.5 100k run also overlapped another job, so its charge is approximate.</p>
+  <p class="small" style="color:var(--mute)">Times are client wall-clock; Prior Labs' hardware isn't disclosed. *The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated: together they cost 8.42M credits, against estimates of 6.48M. Run alone, the second 10M seed was charged exactly its 3.24M estimate, so the excess most likely came from the overlap. One current-winter 10M run was lost to a machine restart after 2.15M credits were charged. The TabPFN-3.5 100k run also overlapped another job, so its charge is approximate.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>Caveats</h2>
   <ul>
     <li>The test is one winter. The 2023-24 validation winter showed the same direction.</li>
-    <li>There is one seed at 10M and two at 1M because of the credit budget. At 100k the three seeds range over 0.0022 (standard deviation 0.001), far smaller than the 0.012 gap. The headline CI is for seed 0.</li>
+    <li>There are two seeds at 10M and three at 1M. The second 10M seed and third 1M seed were added on 6 Dec after Prior Labs raised the quota, and are reported whatever they showed. At 100k the three seeds range over 0.0022, far smaller than the 0.011 gap.</li>
     <li>The free baselines (not TabPFN) were scored once on the test winter during debugging, before pre-registration.</li>
     <li>Some stations skip zero snow-depth reports, which inflates the snow rate. We keep station-winters that report snow depth on at least 80% of their precipitation days.</li>
     <li>We can't tell whether the API subsamples very large contexts, so we describe the 10M runs as "10M rows submitted". Predict time does grow with context size.</li>
@@ -201,9 +201,9 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 </div></section>
 
 <script>{
-const rows=[["TabPFN-4 (mean of 3 / 2 / 1 seeds)","0.1000","0.1070","0.1123",""],["TabPFN-3.5","0.0969","0.1059","",""],["TabPFN-4 without the winter-revealing feature (seed 0; with it: 0.1003, 0.1074)","0.0995","0.1082","",""],["LightGBM, early stop on 2023-24","0.0949","0.0949","0.0946","0.0946"],["LightGBM, early stop on 2022-23","0.0950","0.0949","0.0946","0.0946"]];
+const rows=[["TabPFN-4 (mean of 3 / 3 / 2 seeds)","0.1000","0.1071","0.1117",""],["TabPFN-3.5","0.0969","0.1059","",""],["TabPFN-4 without the winter-revealing feature (seed 0; with it: 0.1003, 0.1074)","0.0995","0.1082","",""],["LightGBM, early stop on 2023-24","0.0949","0.0949","0.0946","0.0946"],["LightGBM, early stop on 2022-23","0.0950","0.0949","0.0946","0.0946"]];
 document.getElementById('tb').innerHTML=rows.map(r=>{const base=parseFloat(r[1]);return '<tr>'+r.map((c,i)=>'<td'+(i>1&&c&&parseFloat(c)>base+0.002?' class="worse"':'')+'>'+c+'</td>').join('')+'</tr>'}).join('');
-const cost=[["TabPFN-4, 100k","1.7 s","17 s","0.30M","0.30M"],["TabPFN-4, 1M","4.0 s","105 s","3.24M","3.24M"],["TabPFN-4, 10M","25.5 s","52 min","3.24M to 5.18M*","3.24M"],["TabPFN-3.5, 100k","1.3 s","109 s","≈0.30M*","0.30M"],["TabPFN-3.5, 1M","3.1 s","36 min","3.24M to 5.18M*","3.24M"],["LightGBM 100k / 1M / 10M / 14.9M (local)","6 / 14 / 128 / 180 s","< 1 s","none","none"]];
+const cost=[["TabPFN-4, 100k","1.7 s","17 s","0.30M","0.30M"],["TabPFN-4, 1M","4.0 s","105 s","3.24M","3.24M"],["TabPFN-4, 10M (seed 0)","25.5 s","52 min","3.24M to 5.18M*","3.24M"],["TabPFN-4, 10M (seed 1, run alone)","22.9 s","52 min","3.24M","3.24M"],["TabPFN-4, current winter + 10M history (each of 3)","14 to 27 s","25 to 41 min (44k rows)","2.15M","2.15M"],["TabPFN-3.5, 100k","1.3 s","109 s","≈0.30M*","0.30M"],["TabPFN-3.5, 1M","3.1 s","36 min","3.24M to 5.18M*","3.24M"],["LightGBM 100k / 1M / 10M / 14.9M (local)","6 / 14 / 128 / 180 s","< 1 s","none","none"]];
 document.getElementById('cost').innerHTML=cost.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
 }
 {
