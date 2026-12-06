@@ -61,29 +61,29 @@ def cross(ax, x, y, s, c):
 def timeline(ax, raw, phone):
     days = raw.index
     seen = days <= ISSUE
-    ax.bar(days[seen], raw.SNWD[seen] / 10, width=0.8, color=DARK)
-    ax.bar(days[~seen], raw.SNWD[~seen] / 10, width=0.8, color=LIGHT)
+    ax.bar(days[seen], raw.SNWD[seen] / 25.4, width=0.8, color=DARK)
+    ax.bar(days[~seen], raw.SNWD[~seen] / 25.4, width=0.8, color=LIGHT)
     iss, tgt = pd.Timestamp(ISSUE), pd.Timestamp(TARGET)
     h = pd.Timedelta(hours=1)
     ax.axvspan(iss + 12 * h, days.max() + 24 * h, color="#f3f3f3", zorder=0)
     ax.axvline(iss, color=ACC, lw=1)
     fs = 11 if phone else 10.5
-    ax.text(iss - 10 * h, 15.6, "18 Dec: forecast made.\nGround is bare.", ha="right", va="top", color=ACC, fontsize=fs)
-    ax.text(iss + 20 * h, 15.6, "Hidden from the model" if phone else "Everything to the right is hidden from the model",
+    ax.text(iss - 10 * h, 6.15, "18 Dec: forecast made.\nGround is bare.", ha="right", va="top", color=ACC, fontsize=fs)
+    ax.text(iss + 20 * h, 6.15, "Hidden from the model" if phone else "Everything to the right is hidden from the model",
             va="top", color=MID, fontsize=fs - 0.5, style="italic")
-    ax.text(pd.Timestamp("2024-12-20") + 14 * h, 13.6,
-            "19 Dec: 14 cm\nof new snow" if phone else "19 Dec: 14 cm of new snow\n(the model couldn't see it coming)",
+    ax.text(pd.Timestamp("2024-12-20") + 14 * h, 5.35,
+            "19 Dec: 5.5 in\nof new snow" if phone else "19 Dec: 5.5 inches of new snow\n(the model couldn't see it coming)",
             fontsize=fs - 1, color="#555", va="top")
-    ax.annotate("25 Dec:\n8 cm" if phone else "25 Dec, the day forecast:\n8 cm on the ground",
-                xy=(tgt, 8.2), xytext=(pd.Timestamp("2024-12-27") + (20 if phone else 14) * h, 10.2 if phone else 7.6), va="top",
+    ax.annotate("25 Dec:\n3 in" if phone else "25 Dec, the day forecast:\n3 inches on the ground",
+                xy=(tgt, 3.2), xytext=(pd.Timestamp("2024-12-27") + (20 if phone else 14) * h, 4.0 if phone else 3.0), va="top",
                 fontsize=fs - 0.5, color=SNOW, weight="bold", arrowprops=dict(arrowstyle="-", lw=0.6, color=SNOW))
-    ax.set_ylim(0, 16)
+    ax.set_ylim(0, 6.3)
     ax.set_xlim(days.min() - 17 * h, days.max() + 17 * h)
     for s in ("top", "right", "bottom"):
         ax.spines[s].set_visible(False)
     ax.spines["left"].set_color("#999")
-    ax.set_yticks([0, 5, 10])
-    ax.set_yticklabels(["0", "5", "10 cm"], color="#666", fontsize=fs - 1)
+    ax.set_yticks([0, 2, 4])
+    ax.set_yticklabels(["0", "2", "4 in"], color="#666", fontsize=fs - 1)
     ticks = pd.to_datetime(["2024-12-01", "2024-12-08", "2024-12-18", "2024-12-25", "2024-12-31"] if phone else
                            ["2024-12-01", "2024-12-08", "2024-12-15", "2024-12-18", "2024-12-25", "2024-12-31"])
     ax.set_xticks(ticks)
@@ -95,7 +95,7 @@ def timeline(ax, raw, phone):
 
 def step1(ax, q, fs):
     ax.text(0, 0.97, "1  What it knew on 18 Dec", fontsize=fs + 2, weight="bold", va="top")
-    rows = [("Snow on the ground", "none"), ("New snow, past week", f"{q.snow_7d / 10:.1f} cm"),
+    rows = [("Snow on the ground", "none"), ("New snow, past week", f"{q.snow_7d / 25.4:.1f} in"),
             ("Average high, past week", f"{q.tmax_7d:.0f} °C"), ("Average low, past week", f"{q.tmin_7d:.0f} °C"),
             ("Usually white at Christmas here", f"{q.clim_rate:.0%}")]
     for i, (k, v) in enumerate(rows):
@@ -144,7 +144,7 @@ def step3(fig, rect, q, p, fs):
     fx.plot([q.clim_rate] * 2, [-0.35, 0.35], color=MID, lw=1)
     fx.text(q.clim_rate - 0.02, 0.5, f"usual {q.clim_rate:.0%}", ha="right", fontsize=fs - 1.5, color=MID)
     fx.plot(p, 0, "o", color=ACC, ms=9)
-    ax.text(0, 0.19 if fs <= 11 else 0.235, "What happened: 8 cm of snow\non the ground." if fs > 11 else "What happened: 8 cm of snow on the ground.", fontsize=fs + 0.5, color=SNOW, weight="bold")
+    ax.text(0, 0.19 if fs <= 11 else 0.235, "What happened: 3 inches of snow\non the ground." if fs > 11 else "What happened: 3 inches on the ground.", fontsize=fs + 0.5, color=SNOW, weight="bold")
     ax.text(0, 0.0, "The answer comes from the past examples\nand today's readings together.\nNothing is stored." if fs > 11 else
             "The answer comes from the past examples and\ntoday's readings together. Nothing is stored.",
             fontsize=fs - 1, color=MID, style="italic")

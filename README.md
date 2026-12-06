@@ -35,7 +35,7 @@ winter existed (see [PREREGISTRATION.md](PREREGISTRATION.md)). Full numbers are 
 
 ## How it works, in plain terms
 
-**How TabPFN-4 made one real forecast.** Minneapolis–St Paul airport, forecast made on 18 Dec 2024 for Christmas Day, on a winter the model had never seen. The ground was bare; from the station's readings and 100,000 past examples TabPFN-4 said 81%. A storm dropped 14 cm the next day, and 8 cm was on the ground at Christmas. (The "20 most like today" panel is a simplified picture: TabPFN-4 weighs every example rather than counting neighbours.)
+**How TabPFN-4 made one real forecast.** Minneapolis–St Paul airport, forecast made on 18 Dec 2024 for Christmas Day, on a winter the model had never seen. The ground was bare; from the station's readings and 100,000 past examples TabPFN-4 said 81%. A storm dropped 5.5 inches the next day, and 3 inches were on the ground at Christmas. (The "20 most like today" panel is a simplified picture: TabPFN-4 weighs every example rather than counting neighbours.)
 
 ![How TabPFN-4 made one real forecast](results/how_it_works.png)
 
