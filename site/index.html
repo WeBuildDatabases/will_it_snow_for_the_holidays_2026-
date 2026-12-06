@@ -56,6 +56,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 @media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}.tiles div{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:baseline;gap:10px;padding:6px 10px}.tiles b{font-size:22px}}
 .figpair{display:grid;gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.figpair{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.stack td::before{font-weight:400}}
 .explain{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));margin-top:10px}.explain .card{padding:16px 18px}.explain h3{font:600 17px/1.25 "Inter Tight",sans-serif;margin:0 0 8px}.explain p{margin:.5em 0}.mini{width:100%;font-size:14px;margin:6px 0}.mini td{padding:3px 6px;border-bottom:1px solid var(--rule)}.mini td:nth-child(2),.mini td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.limit{margin-top:14px;padding:16px 18px;border-left:3px solid var(--red)}.limit h3{font:600 17px/1.25 "Inter Tight",sans-serif;margin:0 0 6px}.limit p{margin:0;max-width:80ch}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
@@ -132,6 +133,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
       <p>Our reading of why more examples hurt: with 10M rows from 19 past winters, it leans on lookalike days from particular winters whose quirks don't repeat.</p>
     </div>
   </div>
+  <div class="card limit"><h3>What it can't see</h3><p>The model only sees what stations have already measured. It sees no weather forecasts, radar or storm tracks. A storm that hasn't arrived yet is invisible to it, so it can't foresee a surprise snowfall a week out; it reacts once snow is on the ground. Most of its skill comes from "snow that's there tends to stay", and most of its misses fall on the days snow arrives or melts. The general lesson: a model can only predict from the signals it is given, and more rows of the same signals can't add what they don't contain.</p></div>
 </div></section>
 
 <section class="band"><div class="wrap">
