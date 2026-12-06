@@ -35,6 +35,10 @@ winter existed (see [PREREGISTRATION.md](PREREGISTRATION.md)). Full numbers are 
 
 ## How it works, in plain terms
 
+**How TabPFN-4 made one real forecast.** Minneapolis–St Paul airport, forecast made on 18 Dec 2024 for Christmas Day, on a winter the model had never seen. The ground was bare; from the station's readings and 100,000 past examples TabPFN-4 said 81%. A storm dropped 14 cm the next day, and 8 cm was on the ground at Christmas. (The "20 most like today" panel is a simplified picture: TabPFN-4 weighs every example rather than counting neighbours.)
+
+![How TabPFN-4 made one real forecast](results/how_it_works.png)
+
 **What we predict.** For every weather station and every day, the model gives a chance that there will be at least 1 inch (25 mm) of snow on the ground 7 days later, such as 70%. It only sees what the station measured up to that day (snow depth, recent snowfall, rain, temperatures), plus where the station is and its usual snow rate for the time of year. A week later the station's own report gives the answer.
 
 **How a forecast is graded.** Once we know what happened, each forecast gets an error score (statisticians call it the Brier score). Take the gap between the chance given and what happened, counting snow as 1 and no snow as 0, and square it. Lower is better, and 0 is perfect.

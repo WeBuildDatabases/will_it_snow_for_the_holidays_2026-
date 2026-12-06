@@ -32,5 +32,6 @@ plots:
 	$(PY) src/analyze.py --cw
 	$(PY) src/plot_versions.py
 	PYTHONPATH=src $(PY) src/plot_tufte.py
+	$(PY) src/plot_how_it_works.py
 clean:
 	rm -rf data results/dev

@@ -65,6 +65,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .vsbox summary{cursor:pointer;list-style:none}.vsbox summary::-webkit-details-marker{display:none}.vsbox summary::after{content:" (tap to show)";font-size:13px;color:var(--mute)}.vsbox[open] summary::after{content:""}
 @media(max-width:600px){#scnote{flex-basis:100%}.explain .card p{margin:.4em 0}}
+.howfig{margin:6px 0 18px;background:#fff;border-radius:10px;padding:18px 20px;color:#222}.howfig h3{font:600 20px/1.25 "Inter Tight",sans-serif;margin:0 0 4px;color:#111}.howfig .sub{margin:0 0 10px;color:#555;max-width:80ch}.howfig img{width:100%;height:auto;display:block}.howfig figcaption{margin-top:10px;color:#555;font-size:14.5px;max-width:85ch}@media(max-width:600px){.howfig{padding:14px 12px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
@@ -138,6 +139,12 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 
 <section class="band" style="padding-top:28px;padding-bottom:0"><div class="wrap">
   <h2 id="how">How it works, in plain terms</h2>
+  <figure class="howfig">
+    <h3>How TabPFN-4 made one real forecast</h3>
+    <p class="sub">Minneapolis–St Paul airport. Forecast made on 18 Dec 2024 for Christmas Day, one week ahead, on a winter the model had never seen.</p>
+    <picture><source media="(max-width:600px)" srcset="how_it_works_phone.png"><img src="how_it_works.png" alt="On 18 Dec 2024 the ground at Minneapolis-St Paul airport was bare. From the station's readings (no snow on the ground, 0.8 cm of new snow in the past week, average high of minus 3 C, usually white at Christmas 77% of the time) and 100,000 past examples, TabPFN-4 gave an 81% chance of at least 1 inch of snow on Christmas Day. Of the 20 past days most like this one, 14 had snow a week later. A storm dropped 14 cm the next day and 8 cm was on the ground on Christmas Day."></picture>
+    <figcaption>Most models, like LightGBM, are trained on your data first. TabPFN-4 isn't: its makers trained it in advance on millions of made-up practice tables, so it learns from the examples on the spot, each time it answers. In the main test it was given 100,000 or 10 million examples. Our best explanation for why 10 million did worse: it leans on lookalike days from particular past winters whose quirks don't repeat.</figcaption>
+  </figure>
   <div class="explain">
     <div class="card">
       <h3>What we predict</h3>
@@ -153,12 +160,6 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
         <tr><td><strong>Average</strong></td><td></td><td><strong>0.22</strong></td></tr>
       </tbody></table>
       <p>Squaring means a confident wrong call costs the most. We average over about 200,000 forecasts. For scale: always saying 50% scores 0.25, and simply guessing each station's usual snow rate scores 0.123. TabPFN-4 scores 0.100 with 100k examples, about 19% less error than that simple guess, but 0.112 with 10M, only about 9% less.</p>
-    </div>
-    <div class="card">
-      <h3>How TabPFN-4 forecasts</h3>
-      <p>Most models, like LightGBM, are trained on your data: they study it over and over and build their own rules. TabPFN-4 skips that step. Its makers trained it once, in advance, on huge numbers of computer-generated practice tables, so it already knows how to learn from a new table.</p>
-      <p>To forecast, we send it two things at once: <strong>examples</strong> (past days, each with what happened a week later; these are the 100k or 10M rows) and <strong>questions</strong> (new days with no answer yet). It reads both together and returns a chance of snow for each question. Nothing is stored; the examples work like notes it glances at before answering.</p>
-      <p>Our best explanation for why more examples hurt: with 10M rows from 19 past winters, it leans on lookalike days from particular winters whose quirks don't repeat.</p>
     </div>
   </div>
   <details class="card vsbox" open style="margin-top:14px;padding:16px 18px">
