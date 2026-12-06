@@ -69,15 +69,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 .clarify{border-left:3px solid var(--rule);padding:4px 0 4px 14px;margin:14px 0}
 .kicker{font-size:clamp(19px,2.2vw,24px);line-height:1.35;margin:-.1em 0 .9em;color:inherit;opacity:.92;max-width:40ch}
 
-/* wide layout: content uses the window, reading lines capped */
-.wrap{max-width:1560px!important}
-.hero .lede,.kicker{max-width:95ch!important}
-p,ul,figcaption,.sub,[style*="max-width"]:not(table):not(canvas){max-width:110ch!important}
-.otherchecks ul,.explain p,.card p,.mapkey ul{max-width:none!important}
-@media(min-width:1100px){.hero>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(28px,3vw,56px);align-items:start}
-.hero>.wrap>*{grid-column:1}
-.hero>.wrap>.herovid{grid-column:2;grid-row:1 / span 5;margin-top:6px!important;align-self:center}
-.hero>.wrap>.mapbox,.hero>.wrap>noscript{grid-column:1 / -1}}
+
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
