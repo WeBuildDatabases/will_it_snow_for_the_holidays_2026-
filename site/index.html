@@ -57,6 +57,8 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 .figpair{display:grid;gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.figpair{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.stack td::before{font-weight:400}}
 .explain{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));margin-top:10px}.explain .card{padding:16px 18px}.explain h3{font:600 17px/1.25 "Inter Tight",sans-serif;margin:0 0 8px}.explain p{margin:.5em 0}.mini{width:100%;font-size:14px;margin:6px 0}.mini td{padding:3px 6px;border-bottom:1px solid var(--rule)}.mini td:nth-child(2),.mini td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .limit{margin-top:14px;padding:16px 18px;border-left:3px solid var(--red)}.limit h3{font:600 17px/1.25 "Inter Tight",sans-serif;margin:0 0 6px}.limit p{margin:0;max-width:80ch}
+.vs td{white-space:normal!important;vertical-align:top;text-align:left!important;font-variant-numeric:normal;min-width:9em}.vs td:first-child{color:var(--mute);min-width:7em}.vs th{text-align:left}
+@media(max-width:600px){.vs thead{display:none}.vs tr{display:block;padding:8px 0;border-bottom:1px solid var(--rule)}.vs td{display:block;border:0;padding:2px 0}.vs td:first-child{font-weight:600;color:var(--ink)}.vs td[data-l]::before{content:attr(data-l) ": ";font-weight:600;color:var(--mute)}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
@@ -132,6 +134,16 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
       <p>To forecast, we send it two things at once: <strong>example rows</strong> (past days with what happened a week later; these are the 100k or 10M rows) and <strong>question rows</strong> (new days with no answer yet). It reads both together, in one pass, and returns a chance of snow for each question. Nothing about our data is trained into it; the examples are its working memory.</p>
       <p>Our reading of why more examples hurt: with 10M rows from 19 past winters, it leans on lookalike days from particular winters whose quirks don't repeat.</p>
     </div>
+  </div>
+  <div class="card" style="margin-top:14px;padding:16px 18px">
+    <h3 style="font:600 17px/1.25 'Inter Tight',sans-serif;margin:0 0 8px">TabPFN-4 against the usual approach, LightGBM</h3>
+    <div class="scroll"><table class="mini vs"><thead><tr><th></th><th>LightGBM</th><th>TabPFN-4</th></tr></thead><tbody>
+      <tr><td>What it is</td><td data-l="LightGBM">A long-established standard for tables of data, and the usual benchmark</td><td data-l="TabPFN-4">A <strong>PFN, or Prior-data Fitted Network</strong>: a neural network pre-trained on huge numbers of made-up practice tables, so it already knows how to learn from a new one</td></tr>
+      <tr><td>How it uses our data</td><td data-l="LightGBM">Trained from scratch: it builds hundreds of small yes/no decision trees ("snow depth over 3 inches? below freezing?"), each fixing the mistakes of the ones before</td><td data-l="TabPFN-4"><strong>In-context learning</strong>: no training. It reads the example rows right alongside the questions in one pass, like glancing at a table of past cases before making a call. Nothing is kept afterwards</td></tr>
+      <tr><td>What stops it overfitting</td><td data-l="LightGBM">Early stopping: it checks itself on a held-out winter and stops adding trees when that stops improving</td><td data-l="TabPFN-4">Nothing it can tune on our data, which is why more rows from past winters could pull it toward their quirks</td></tr>
+      <tr><td>Result here</td><td data-l="LightGBM">0.095, flat from 100k to 15M rows</td><td data-l="TabPFN-4">0.100 at 100k, 0.112 at 10M</td></tr>
+    </tbody></table></div>
+    <p class="small" style="color:var(--mute);margin:.5em 0 0">In one line: TabPFN-4 has practised learning so much that it can learn a table on the spot. Its strength is small and medium tables without any training; on this large task with a shifting target, the trained model with early stopping did better.</p>
   </div>
   <div class="card limit"><h3>What it can't see</h3><p>The model only sees what stations have already measured. It sees no weather forecasts, radar or storm tracks. A storm that hasn't arrived yet is invisible to it, so it can't foresee a surprise snowfall a week out; it reacts once snow is on the ground. Most of its skill comes from "snow that's there tends to stay", and most of its misses fall on the days snow arrives or melts. The general lesson: a model can only predict from the signals it is given, and more rows of the same signals can't add what they don't contain.</p></div>
 </div></section>

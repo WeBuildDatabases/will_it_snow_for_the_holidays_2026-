@@ -33,6 +33,17 @@ We average over about 200,000 test forecasts. Always saying 50% scores 0.25. The
 
 **How TabPFN-4 forecasts.** Most models, like LightGBM, are trained on your data: they study it over and over and build their own rules. TabPFN-4 skips that step. Like earlier TabPFN versions ([Hollmann et al., Nature 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/)), it was pre-trained once by its makers on huge numbers of computer-generated tables, so it already knows how to learn from a table. To forecast, we send it two things at once: example rows (past days with what happened a week later; these are the 100k, 1M or 10M training rows) and question rows (new days with no answer yet). It reads both together in one pass ([Prior Labs describes up to 10M rows of context in a single forward pass](https://www.marktechpost.com/2026/12/02/prior-labs-tabpfn-4-tabular-foundation-model-10-million-rows/)) and returns a chance of snow for each question. Nothing about our data is trained into it. Our reading of why more examples hurt: with 10M rows from 19 past winters, it leans on lookalike days from particular winters whose quirks don't repeat.
 
+**TabPFN-4 against the usual approach, LightGBM.**
+
+| | LightGBM | TabPFN-4 |
+|---|---|---|
+| What it is | A long-established standard for tables of data, and the usual benchmark | A PFN, or Prior-data Fitted Network: a neural network pre-trained on huge numbers of made-up practice tables, so it already knows how to learn from a new one |
+| How it uses our data | Trained from scratch: hundreds of small yes/no decision trees, each fixing the mistakes of the ones before | In-context learning: no training. It reads the example rows alongside the questions in one pass, and keeps nothing afterwards |
+| What stops it overfitting | Early stopping on a held-out winter | Nothing it can tune on our data |
+| Result here | 0.095, flat from 100k to 15M rows | 0.100 at 100k, 0.112 at 10M |
+
+In one line: TabPFN-4 has practised learning so much that it can learn a table on the spot. Its strength is small and medium tables with no training; on this large task with a shifting target, the trained model with early stopping did better.
+
 **What it can't see.** The model only sees what stations have already measured: no weather forecasts, radar or storm tracks. A storm that hasn't arrived yet is invisible to it, so it can't foresee a surprise snowfall a week out; it reacts once snow is on the ground. Most of its skill comes from "snow that's there tends to stay", and most misses fall on the days snow arrives or melts. The general lesson: a model can only predict from the signals it is given, and more rows of the same signals can't add what they don't contain.
 
 ## Headline (test winter 2024-25, pre-registered)
