@@ -222,12 +222,44 @@ our side (their hardware isn't disclosed; our client was x86_64 with 4 CPUs and 
 
 ## Run it
 
+**You need:** Python 3.11 or newer, about 3 GB of free disk (the NOAA download is about
+2.2 GB), and internet access. No API key is needed to reproduce every number and chart.
+
 ```bash
+git clone https://github.com/WeBuildDatabases/will_it_snow_for_the_holidays_2026-.git
+cd will_it_snow_for_the_holidays_2026-
 pip install -r requirements.txt
-make all     # data, features, leakage tests, free baselines, plots; reuses cached TabPFN predictions
-export TABPFN_ACCESS_TOKEN=...   # your Prior Labs key; never commit it
-make full    # also re-runs the TabPFN models (uses API credits)
+make all
 ```
+
+`make all` runs these steps, each of which also works on its own:
+
+| Step | What it does | Output |
+|---|---|---|
+| `make data` | Downloads NOAA GHCN-Daily station records (public, no account) | `data/raw/` |
+| `make features` | Builds one row per station-day, using only data from 7+ days earlier | `data/features.parquet` |
+| `make test` | Checks that no feature can see the future | pytest report |
+| `make baselines` | Runs the free comparisons: usual snow rate, last week's snow, LightGBM | `results/results.csv` |
+| `make plots` | Scores everything, including the cached TabPFN predictions in `results/preds/`, and draws every chart | `results/*.png`, summary tables |
+
+**Re-running TabPFN itself (optional, costs credits).** Get a key from
+[Prior Labs](https://priorlabs.ai), keep it in an environment variable (never in a file),
+then:
+
+```bash
+export TABPFN_ACCESS_TOKEN=your-key-here
+make full      # make all, plus every TabPFN-4 and TabPFN-3.5 run (about 25M credits)
+```
+
+**The daily forecasts** (the scorecard on the results page):
+
+```bash
+python src/daily_forecast.py --estimate   # how many credits today's run will cost
+python src/daily_forecast.py --refresh    # fetch the newest NOAA data, forecast, score
+```
+
+This writes `results/scorecard/scorecard.json`, which `site/index.html` reads. To view the
+page locally, run `python -m http.server -d site` and open http://localhost:8000.
 
 - **Pre-registration:** commit `707e699`, with deviations in `34048e2`. Both were committed before any TabPFN model was scored on test.
 - **Data:** NOAA GHCN-Daily on AWS Open Data (public domain). Menne et al. (2012), doi:10.1175/JTECH-D-11-00103.1.
