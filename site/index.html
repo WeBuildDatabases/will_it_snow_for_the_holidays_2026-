@@ -59,8 +59,12 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 .limit{margin-top:14px;padding:16px 18px;border-left:3px solid var(--red)}.limit h3{font:600 17px/1.25 "Inter Tight",sans-serif;margin:0 0 6px}.limit p{margin:0;max-width:80ch}
 .vs td{white-space:normal!important;vertical-align:top;text-align:left!important;font-variant-numeric:normal;min-width:9em}.vs td:first-child{color:var(--mute);min-width:7em}.vs th{text-align:left}
 @media(max-width:600px){.vs thead{display:none}.vs tr{display:block;padding:8px 0;border-bottom:1px solid var(--rule)}.vs td{display:block;border:0;padding:2px 0}.vs td:first-child{font-weight:600;color:var(--ink)}.vs td[data-l]::before{content:attr(data-l) ": ";font-weight:600;color:var(--mute)}}
-#scorecard{--s0:light-dark(#f3f6f4,#16241f);--s1:light-dark(#d7e6de,#1f3a30);--s2:light-dark(#a9cbb9,#2c5546);--s3:light-dark(#6fa58a,#3f7a62);--s4:light-dark(#2f6d55,#62a887)}.sckey{color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:6px 0 12px}.sckey>span{display:inline-flex;align-items:center;gap:6px}.ramp{display:inline-flex}.ramp i{width:13px;height:13px;display:inline-block}.scboard{border-top:1px solid var(--rule)}.scrow{display:grid;grid-template-columns:220px minmax(0,1fr) 80px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}.scname{font-size:14.5px;line-height:1.25}.scname small{display:block;color:var(--mute);font-size:12.5px}.scstrip{overflow-x:auto}.sccells{display:grid;grid-auto-flow:column;grid-auto-columns:28px;gap:3px;padding:2px 0 6px}.sccell{width:28px;height:28px;border-radius:3px;position:relative;display:grid;place-items:center;font-size:12px}.sccell svg{width:16px;height:16px}.sccell.wrong::after{content:"";position:absolute;left:3px;right:3px;bottom:-5px;height:2.5px;background:var(--red);border-radius:2px}.sccell.pend{outline:1.5px dashed var(--mute);outline-offset:-2px}.scscore{text-align:right;font-size:13.5px;font-variant-numeric:tabular-nums}.scaxis{font-size:12px;color:var(--mute)}.scmore{margin-top:10px;font:15px Inter,sans-serif;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px;cursor:pointer}#scq{font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:min(100%,260px)}@media(max-width:700px){.scrow{grid-template-columns:minmax(0,1fr) 64px;row-gap:3px}.scrow .scname{grid-column:1/-1}.sccells{grid-auto-columns:22px}.sccell{width:22px;height:22px}.sccell svg{width:13px;height:13px}}
+#scorecard{--s0:light-dark(#f3f6f4,#16241f);--s1:light-dark(#d7e6de,#1f3a30);--s2:light-dark(#a9cbb9,#2c5546);--s3:light-dark(#6fa58a,#3f7a62);--s4:light-dark(#2f6d55,#62a887)}.sckey{color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:6px 0 12px}.sckey>span{display:inline-flex;align-items:center;gap:6px}.ramp{display:inline-flex}.ramp i{width:13px;height:13px;display:inline-block}.scboard{border-top:1px solid var(--rule)}.scrow{display:grid;grid-template-columns:220px minmax(0,1fr) 120px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}.scname{font-size:14.5px;line-height:1.25}.scname small{display:block;color:var(--mute);font-size:12.5px}.scstrip{overflow-x:auto}.sccells{display:grid;grid-auto-flow:column;grid-auto-columns:28px;gap:3px;padding:2px 0 6px}.sccell{width:28px;height:28px;border-radius:3px;position:relative;display:grid;place-items:center;font-size:12px}.sccell svg{width:16px;height:16px}.sccell.wrong::after{content:"";position:absolute;left:3px;right:3px;bottom:-5px;height:2.5px;background:var(--red);border-radius:2px}.sccell.pend{outline:1.5px dashed var(--mute);outline-offset:-2px}.scscore{text-align:right;font-size:13.5px;font-variant-numeric:tabular-nums}.scaxis{font-size:12px;color:var(--mute)}.scmore{margin-top:10px;font:15px Inter,sans-serif;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px;cursor:pointer}#scq{font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:min(100%,260px)}@media(max-width:700px){.scrow{grid-template-columns:minmax(0,1fr) 92px;row-gap:3px}.scaxis>div:first-child{display:none}.scaxis .scscore{grid-column:1/-1;order:-1}.scaxis .scscore br{display:none}.scrow .scname{grid-column:1/-1}.sccells{grid-auto-columns:22px}.sccell{width:22px;height:22px}.sccell svg{width:13px;height:13px}}
 .appendix{margin-top:8px;border-top:1px solid var(--rule);padding-top:10px}.appendix summary{cursor:pointer;font:600 18px/1.3 "Inter Tight",sans-serif;padding:8px 0}.appendix h3{font:600 17px/1.25 "Inter Tight",sans-serif;margin:1.4em 0 .4em}.gloss{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;max-width:80ch}.gloss dt{font-weight:600}.gloss dd{margin:0}@media(max-width:600px){.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}}
+.mapcol{display:flex;flex-direction:column;gap:12px;min-width:0}.mapkey{font-size:14.5px;line-height:1.45;color:var(--ink)}.mapkey ul{margin:.3em 0 0;padding-left:1.1em}.mapkey li{margin:.2em 0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.vsbox summary{cursor:pointer;list-style:none}.vsbox summary::-webkit-details-marker{display:none}.vsbox summary::after{content:" (tap to show)";font-size:13px;color:var(--mute)}.vsbox[open] summary::after{content:""}
+@media(max-width:600px){#scnote{flex-basis:100%}.explain .card p{margin:.4em 0}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
@@ -77,7 +81,17 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
       <span id="mapnote" class="small" style="color:var(--mute)"></span>
     </div>
     <div class="mapgrid">
-      <div class="fig" id="mapfig"><canvas id="map" role="img" aria-label="Map of station white-Christmas odds"></canvas><div id="tip" class="tip" hidden></div></div>
+      <div class="mapcol"><div class="fig" id="mapfig"><canvas id="map" role="img" aria-label="Map of station white-Christmas odds"></canvas><div id="tip" class="tip" hidden></div></div>
+      <div class="mapkey">
+    <strong>How to read this map</strong>
+    <ul style="margin:.4em 0 0">
+      <li><strong>Each dot is a weather station.</strong></li>
+      <li><strong>Blue shade:</strong> how often that station had at least 1 inch of snow on the ground around Christmas (18 Dec to 1 Jan) over the last 22 winters (2004 to 2025). Darkest means nearly every report showed snow, palest means almost none did. It's a share of past daily reports, not a forecast probability.</li>
+      <li><strong>Red ring:</strong> the station's latest report (25 Nov to 3 Dec) showed at least 1 inch of snow. No ring can also mean no recent report: only 4,991 stations reported in that window.</li>
+      <li><strong>This is a history-based preview, not a forecast.</strong> The real forecast comes on 21 Dec.</li>
+    </ul>
+      </div>
+      </div>
       <div class="toplist">
         <div class="tiles" id="tiles"></div>
         <h3 id="toptitle">Most often snowy at Christmas</h3>
@@ -86,15 +100,6 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
       </div>
     </div>
     <noscript><img src="fig_preview_map_2026.png" alt="Static preview map" style="width:100%"></noscript>
-  </div>
-  <div class="card" style="margin-top:14px;padding:14px 18px;color:var(--ink)">
-    <strong>How to read this map</strong>
-    <ul style="margin:.4em 0 0">
-      <li><strong>Each dot is a weather station.</strong></li>
-      <li><strong>Blue shade:</strong> how often that station had at least 1 inch of snow on the ground around Christmas (18 Dec to 1 Jan) over the last 22 winters (2004 to 2025). Darkest means nearly every report showed snow, palest means almost none did. It's a share of past daily reports, not a forecast probability.</li>
-      <li><strong>Red ring:</strong> the station's latest report (25 Nov to 3 Dec) showed at least 1 inch of snow. No ring can also mean no recent report: only 4,991 stations reported in that window.</li>
-      <li><strong>This is a history-based preview, not a forecast.</strong> The real forecast comes on 21 Dec.</li>
-    </ul>
   </div>
 </div></section>
 
@@ -156,8 +161,8 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
       <p>Our best explanation for why more examples hurt: with 10M rows from 19 past winters, it leans on lookalike days from particular winters whose quirks don't repeat.</p>
     </div>
   </div>
-  <div class="card" style="margin-top:14px;padding:16px 18px">
-    <h3 style="font:600 17px/1.25 'Inter Tight',sans-serif;margin:0 0 8px">TabPFN-4 against the usual approach, LightGBM</h3>
+  <details class="card vsbox" open style="margin-top:14px;padding:16px 18px">
+    <summary><h3 style="font:600 17px/1.25 'Inter Tight',sans-serif;margin:0 0 8px;display:inline">TabPFN-4 against the usual approach, LightGBM</h3></summary>
     <div class="scroll"><table class="mini vs"><thead><tr><th></th><th>LightGBM</th><th>TabPFN-4</th></tr></thead><tbody>
       <tr><td>What it is</td><td data-l="LightGBM">A long-established standard for tables of data, and the usual yardstick</td><td data-l="TabPFN-4">A <strong>PFN, or Prior-data Fitted Network</strong>: a neural network trained in advance on huge numbers of made-up practice tables, so it already knows how to learn from a new one</td></tr>
       <tr><td>Method</td><td data-l="LightGBM"><strong>Gradient boosting</strong>: it builds hundreds of small yes/no decision trees ("snow depth over 3 inches? below freezing?"), adding them one at a time, each one fixing mistakes the earlier ones still make</td><td data-l="TabPFN-4">A <strong>transformer</strong>, the same kind of neural network behind chatbots. It uses <strong>attention</strong>: it compares each question with the examples and gives the most similar ones the most say in its answer</td></tr>
@@ -166,7 +171,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
       <tr><td>Result here</td><td data-l="LightGBM">0.095, the same from 100k to 15M examples</td><td data-l="TabPFN-4">0.100 with 100k, 0.112 with 10M</td></tr>
     </tbody></table></div>
     <p class="small" style="color:var(--mute);margin:.5em 0 0">In one line: TabPFN-4 has practised learning so much that it can learn a table on the spot. That shines on small and medium tables. On this big task, where each winter behaves a little differently, the method that checks itself and stops in time did better.</p>
-  </div>
+  </details>
   <div class="card limit"><h3>What it can't see</h3><p>The model only sees what stations have already measured. It sees no weather forecasts, radar or storm tracks. A storm that hasn't arrived yet is invisible to it, so it can't foresee a surprise snowfall a week out; it reacts once snow is on the ground. Most of its skill comes from "snow that's there tends to stay", and most of its misses fall on the days snow arrives or melts. The general lesson: a model can only predict from the signals it is given, and more rows of the same signals can't add what they don't contain.</p></div>
 </div></section>
 
@@ -339,7 +344,7 @@ fetch("map_2026.json").then(r=>r.json()).then(d=>{S=d.stations;
 const board=document.getElementById("scboard"),q=document.getElementById("scq"),more=document.getElementById("scmore"),reg=document.getElementById("reg");
 let SC=null,shown=10;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
+const fmt=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en-GB",{month:"short",day:"numeric",timeZone:"UTC"});
 const flake=c=>`<svg viewBox="-8 -8 16 16" aria-hidden="true"><g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><line x1="0" y1="-6.5" x2="0" y2="6.5"/><line x1="0" y1="-6.5" x2="0" y2="6.5" transform="rotate(60)"/><line x1="0" y1="-6.5" x2="0" y2="6.5" transform="rotate(120)"/></g></svg>`;
 const ex=c=>`<svg viewBox="-8 -8 16 16" aria-hidden="true"><g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><line x1="-4.5" y1="-4.5" x2="4.5" y2="4.5"/><line x1="4.5" y1="-4.5" x2="-4.5" y2="4.5"/></g></svg>`;
 const shade=p=>`var(--s${Math.min(4,Math.floor(p*5))})`;
@@ -354,17 +359,17 @@ function render(){
   list.sort((a,b)=>last(b)-last(a)||a.n.localeCompare(b.n));
   const t=stats(list);
   const where=r?(document.querySelector(`#reg option[value="${r}"]`)?.textContent||r):"US and Canada";
-  document.getElementById("sctally").innerHTML=t.n?`${esc(where)}: ${t.n.toLocaleString()} forecasts scored so far, <b>${t.h.toLocaleString()} right (${Math.round(100*t.h/t.n)}%)</b>. error score <b>${t.b.toFixed(3)}</b> (lower is better)`+(t.cb!=null?`, against ${t.cb.toFixed(3)} from simply guessing each station's usual snow rate.`:".")+(t.n<200?" Too early to judge.":""):`${esc(where)}: ${list.length.toLocaleString()} stations forecast so far. The first outcomes arrive once NOAA posts the reports for ${fmt(dates[0])}.`;
-  document.getElementById("scnote").textContent=`Data through ${fmt(SC.data_through)}. Updated ${SC.updated.slice(0,10)}.`;
+  document.getElementById("sctally").innerHTML=t.n?`${esc(where)}: ${t.n.toLocaleString()} forecasts scored so far, <b>${t.h.toLocaleString()} right (${Math.round(100*t.h/t.n)}%)</b>. Error score <b>${t.b.toFixed(3)}</b> (lower is better)`+(t.cb!=null?`, against ${t.cb.toFixed(3)} from simply guessing each station's usual snow rate.`:".")+(t.n<200?" Too early to judge.":""):`${esc(where)}: ${list.length.toLocaleString()} stations forecast so far. The first outcomes arrive once NOAA posts the reports for ${fmt(dates[0])}.`;
+  document.getElementById("scnote").textContent=`Data through ${fmt(SC.data_through)}. Updated ${fmt(SC.updated.slice(0,10))}.`;
   const view=list.slice(0,shown);
-  const axis=`<div class="scrow scaxis" style="border:0"><div></div><div class="scstrip"><div class="sccells">${dates.map(d=>`<span style="width:28px;text-align:left;white-space:nowrap;overflow:visible">${d.slice(8)===dates[0].slice(8)||d.endsWith("-01")||d.endsWith("-15")?fmt(d):""}</span>`).join("")}</div></div><div class="scscore">right · error score<br>or latest guess</div></div>`;
-  board.innerHTML=view.map(s=>{const by=Object.fromEntries(s.f.map(x=>[x[0],x]));const st=stats([s]);
+  const axis=`<div class="scrow scaxis" style="border:0"><div></div><div class="scstrip"><div class="sccells">${dates.map(d=>`<span style="width:28px;text-align:left;white-space:nowrap;overflow:visible">${d.slice(8)===dates[0].slice(8)||d.endsWith("-01")||d.endsWith("-15")?fmt(d):""}</span>`).join("")}</div></div><div class="scscore">right · error score<br> or latest guess</div></div>`;
+  board.innerHTML=(view.length?axis:"")+view.map(s=>{const by=Object.fromEntries(s.f.map(x=>[x[0],x]));const st=stats([s]);
     const cells=dates.map(d=>{const x=by[d];if(!x)return`<div class="sccell"></div>`;const[,p,y]=x;const due=d<=SC.data_through;
       if(due&&y==null)return`<div class="sccell" style="background:${shade(p)}" title="${fmt(d)}: guessed ${Math.round(p*100)}%, no report">·</div>`;
       const wrong=y!=null&&((p>=.5)!==(y===1));const col=wrong?"var(--red)":(p>=.6?"#fff":"currentColor");
       const lab=`${fmt(d)}: guessed ${Math.round(p*100)}%`+(y==null?", waiting":y?", snow":", no snow")+(wrong?", wrong":"");
       return`<div class="sccell${y==null?" pend":""}${wrong?" wrong":""}" style="background:${shade(p)}" title="${lab}" aria-label="${lab}">${y==null?"":y?flake(col):ex(col)}</div>`}).join("");
-    return`<div class="scrow"><div class="scname">${esc(s.n)}<small>${esc(s.r)}${s.e!=null?" · "+s.e+" m":""}${s.c!=null?" · usual "+Math.round(s.c*100)+"%":""}</small></div><div class="scstrip"><div class="sccells">${cells}</div></div><div class="scscore">${st.n?`<b>${st.h}/${st.n}</b><br>${st.b.toFixed(2)}`:`<span class="small" style="color:var(--mute)">${fmt(s.f[s.f.length-1][0])}</span><br><b>${Math.round(s.f[s.f.length-1][1]*100)}%</b>`}</div></div>`}).join("")+(view.length?axis:`<p class="small">No station matches.</p>`);
+    return`<div class="scrow"><div class="scname">${esc(s.n)}<small>${esc(s.r)}${s.e!=null?" · "+s.e+" m":""}${s.c!=null?" · usual "+Math.round(s.c*100)+"%":""}</small></div><div class="scstrip"><div class="sccells">${cells}</div></div><div class="scscore">${st.n?`<b>${st.h}/${st.n}</b><br>${st.b.toFixed(2)}`:`<span class="small" style="color:var(--mute)">${fmt(s.f[s.f.length-1][0])}</span><br><b>${Math.round(s.f[s.f.length-1][1]*100)}%</b>`}</div></div>`}).join("")+(view.length?"":`<p class="small">No station matches.</p>`);
   more.hidden=list.length<=shown;
   const strips=[...board.querySelectorAll(".scstrip")];for(const s of strips)s.scrollLeft=s.scrollWidth;
   strips.forEach(s=>s.addEventListener("scroll",()=>{for(const o of strips)if(o!==s)o.scrollLeft=s.scrollLeft},{passive:true}));
@@ -376,4 +381,4 @@ window.addEventListener("hashchange",()=>setTimeout(render,0));
 let lastReg=null;setInterval(()=>{if(reg&&reg.value!==lastReg){lastReg=reg.value;shown=10;render()}},400);
 fetch("scorecard.json").then(r=>r.json()).then(d=>{SC=d;render()}).catch(()=>{document.getElementById("sctally").textContent="Scorecard data failed to load."});
 }</script>
-</body></html>
+<script>if(matchMedia("(max-width:600px)").matches)document.querySelectorAll("details.vsbox").forEach(d=>d.open=false)</script></body></html>
