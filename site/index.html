@@ -160,18 +160,25 @@ figcaption,.note,.mapkey li{font-size:15px;line-height:1.5}
 .explain{align-items:stretch!important}
 .explain .card p,.otherchecks li{font-size:16.5px;line-height:1.55}
 .explain table{font-size:14px}
+.finder{scroll-margin-top:16px;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--pine);color:#fff;border-radius:8px;padding:14px 18px;margin-bottom:4px}
+.finder label{display:flex;flex-direction:column;gap:2px;font-weight:400}
+.finder .fk{font:700 22px/1.15 "Libre Caslon Text",Georgia,serif;color:#fff}
+.finder .fs{font-size:15px;color:#d6e6dc}
+.finder select{flex:1 1 280px;max-width:420px;min-height:50px;font-size:18px!important;font-weight:700;padding:8px 14px;border:2px solid var(--cran);border-radius:8px;background:#fff;color:#1f3a2c;cursor:pointer;box-shadow:0 0 0 4px rgba(163,22,47,.18)}
+.finder select:focus{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){.finder{padding:12px 14px}.finder select{flex-basis:100%;max-width:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
   <h1>Will it snow where you are on Christmas?</h1>
-  <p class="lede"><strong>Weather prediction is always tricky, but we gave it a shot.</strong> Our goal is to help you find out if you’ll have snow on the ground on Christmas Day. <a href="#finding">See what we found</a>.</p>
+  <p class="lede"><strong>Weather prediction is always tricky, but we gave it a shot.</strong> Our goal is to help you find out if you’ll have snow on the ground on Christmas Day. <a href="#find">Find your area on the map</a> or <a href="#finding">see what we found</a>.</p>
   <p class="lede">Until December 21, you’ll see a map showing the odds of a white Christmas at 13,456 weather stations across the US and Canada. On December 21, we’ll update it with a TabPFN-4 forecast using data up to December 18. For now, this preview is based only on past records.</p>
   <figure class="herovid"><video controls muted loop playsinline preload="metadata" poster="video_poster.jpg" width="960" height="540" aria-label="15-second animation of historical white-Christmas odds across the US and Canada"><source src="white_christmas_web.mp4" type="video/mp4">Your browser can't play this video.</video>
   <figcaption>This is a 15-second animation showing historical odds of a white Christmas (there’s no sound). The city numbers come from NOAA (1991–2020) and Environment Canada, and show how often there was at least 1 inch of snow on the ground on Christmas Day in the past. These aren’t forecasts, so they might not match the station dots below exactly.</figcaption></figure>
   <div class="mapbox">
     <div class="maptools">
-      <label for="reg">Zoom to a state or province</label>
-      <select id="reg"><option value="">All of the US and Canada</option></select>
+      <div class="finder" id="find"><label for="reg"><span class="fk">Find your area</span><span class="fs">Zoom the map to your state or province</span></label>
+      <select id="reg"><option value="">All of the US and Canada</option></select></div>
       <span class="legend">never <i></i> every report</span> <span class="legend"><span class="ring"></span> snow in latest report</span>
       <span id="mapnote" class="small" style="color:var(--mute)"></span>
     </div>
