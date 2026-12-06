@@ -1,48 +1,50 @@
-# Video script: "Will it be a white Christmas?" (about 3 minutes)
+# Video script: "Will it snow where you are on Christmas?" (about 3 minutes)
 
-Narration runs at about 150 words a minute, for about 450 words in total. Lines marked
-[after Dec 21] are filled in once the final forecast exists.
+Narration runs at about 150 words a minute, about 460 words in total. Screen cues name
+sections of the results page. Lines marked [after Dec 21] are filled in once the real
+Christmas forecast exists.
 
 ---
 
 ### 0:00–0:20 · The question
-**On screen:** the preview map, full screen. Zoom slowly from the whole continent to the Great Lakes and the Rockies.
+**On screen:** the page's top section. Play the 15-second snow animation, then open "Find your area" and pick a state.
 
-> "Will there be snow on the ground for Christmas? TabPFN-4 is a new AI model for tables of data, and it can learn from ten million examples at once, ten times more than the version before. So we asked: if it sees every weather station in the US and Canada, across nineteen winters, does it forecast snow better?"
+> "Will there be snow on the ground where you are on Christmas? TabPFN-4 is a new AI model for tables of data, and its big new trick is learning from ten million examples at once. So we gave it every weather station in the US and Canada, and asked: does more data make it a better snow forecaster?"
 
-### 0:20–0:50 · Data and setup
-**On screen:** the pipeline as text boxes: NOAA station records → 16 million station-days → TabPFN-4. Then the "How TabPFN-4 made one real forecast" graphic on the results page.
+### 0:20–0:50 · How it works
+**On screen:** "How TabPFN-4 made one real forecast". Move slowly left to right: the snow timeline, then panels 1, 2 and 3.
 
-> "The data is the US weather agency's daily station records, public and free. The question for each: will there be at least an inch of snow on the ground a week from now? We test on the 2024–25 winter, which no model has seen. TabPFN-4 works differently from most models. Its makers trained it in advance on millions of made-up practice tables, so it already knows how to learn. We just hand it examples, past days with what happened next, along with new days to answer, and it reads them together."
+> "Here's one real forecast. Minneapolis, December 18, 2024. The ground is bare. TabPFN-4 sees only what the station measured, plus past days with what happened a week later. It wasn't trained on our data. It reads the examples on the spot, the way you'd glance at a table of past cases. Its answer: an 81% chance of snow on Christmas Day. A storm hit the next day, and there were three inches on the ground."
 
-### 0:50–1:10 · Keeping ourselves honest
-**On screen:** `tests/test_no_leakage.py` passing; the PREREGISTRATION.md commit hash.
+### 0:50–1:05 · Keeping ourselves honest
+**On screen:** the gap tile ("+0.011") and the line about writing down our tests in advance.
 
-> "We added automatic checks that nothing peeks at the future, and wrote down our tests and what would count as success before seeing any TabPFN results on the test winter."
+> "Before seeing any results on our test winter, we wrote down exactly what we'd measure and what would count as success. Then we tested on a winter no model had seen."
 
-### 1:10–1:55 · The result
-**On screen:** the "How a forecast is graded" card with its three-row example. Then the chart, highlighting the red TabPFN-4 line rising.
+### 1:05–1:45 · The aha moment
+**On screen:** "What we found". Highlight the red TabPFN-4 line climbing, then the "Here's why" box.
 
-> "Each forecast is a chance of snow. Say 90% and it snows: a tiny penalty, 0.01. Say 70% and it doesn't: a big one, 0.49. Average that over 200 thousand forecasts and you get an error score. Lower is better. With 100 thousand examples, TabPFN-4 scores 0.100. With ten million, 0.112: about 11% more error. We repeated it on fresh random samples and got the same answer, so it isn't luck. LightGBM, the long-established method, stayed flat. Here's why: every winter is different. Millions of days from old winters include quirks that won't happen again. That's part of the weather-forecasting challenge, not a problem with the tool. LightGBM gets worse in the same way if it isn't stopped early."
+> "We expected more data to help. It didn't. With ten million past days, TabPFN-4 made about 11% more error than with a hundred thousand. That was our aha moment, and it isn't about the tool. Every winter is different. Millions of days from old winters are full of quirks that won't happen again, so more of them pulls the model toward the past. The usual method, LightGBM, fails the same way unless it's stopped early. And what did help? This winter's own reports. The freshest data beat the biggest data."
 
-### 1:55–2:15 · TabPFN-3.5 vs 4
-**On screen:** the TabPFN-3.5 vs 4 table, then the cost table.
+### 1:45–2:20 · Where TabPFN-4 would shine
+**On screen:** the "TabPFN-4 against the usual approach" table, then the "In short" line under it.
 
-> "The older TabPFN-3.5 was a bit more accurate at the sizes both can handle, and it gets worse with more examples too. But TabPFN-4 was about twenty times faster: 105 seconds against 36 minutes."
+> "So where would ten million rows pay off? Problems where the past looks like the future. How strong a new material is, from its recipe: the chemistry doesn't change each year. Which parts on a factory line will fail inspection, while the process stays the same. Medical or lab tables, where a few thousand well-measured cases are all you have. TabPFN-4 is at its best on small and medium tables like these, and with steady data, more rows should finally help."
 
-### 2:15–2:45 · The forecast that matters
-**On screen:** the daily scorecard, then the 2026 map. [after Dec 21: swap the preview for the TabPFN-4 forecast map]
+### 2:20–2:45 · Christmas 2026
+**On screen:** "Daily forecasts: did they come true?", scroll the scorecard, then back to the map. [after Dec 21: show the forecast map]
 
-> "A real forecaster on December eighteenth knows this winter's weather so far. Adding this winter's reports helped. Adding ten million rows of older winters on top made it worse again. So since December 6, the model has made a forecast for every station each morning, and checked it a week later. And here's our forecast for Christmas 2026, made with data through the eighteenth. [after Dec 21: one sentence on where it says snow is likely]."
+> "Since December 6, TabPFN-4 has made a fresh forecast for every station each morning, and we check it against what happened a week later. And here's our Christmas forecast, made with data up to December 18. [after Dec 21: one sentence on where snow looks likely.]"
 
 ### 2:45–3:00 · Limits and rerun
-**On screen:** the terminal running `make all`; the repo URL.
+**On screen:** "What it can't see", then a terminal running `make all` and the repo link.
 
-> "Limits: it's one test winter, and the model sees only what stations measured, not weather forecasts, so a surprise storm is invisible to it. The lesson: more data only helps if it holds the signal you need. Here, the winter you're in mattered more than all the winters before it."
+> "It's one test winter, and the model can't see weather forecasts, so a surprise storm is invisible to it. The lesson: more data only helps if it looks like what you're predicting. Everything here reruns with one command."
 
 ---
 
 **Recording notes**
-- Record the screen at 1080p and keep each visual up for at least 4 seconds.
-- Keep the grading example on screen while the numbers are read out.
+- Record at 1080p and keep each visual up for at least 4 seconds.
+- Keep the chart on screen while the 11% figure is read.
+- The three "shine" examples are suggestions, not things we tested. Don't put numbers on them.
 - Don't show API keys or the `.env` file.
