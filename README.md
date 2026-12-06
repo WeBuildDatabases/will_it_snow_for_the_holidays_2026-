@@ -31,7 +31,7 @@ We wrote down the tests and the bar for success before any TabPFN result on the 
 winter existed (see [PREREGISTRATION.md](PREREGISTRATION.md)). Full numbers are in the
 [technical appendix](#technical-appendix-for-judges).
 
-## Predicting the weather has always been hard. We tried anyway, to see if you'll have a snowy Christmas Day. (preview until 21 Dec)
+## Will it snow where you are on Christmas? (preview until 21 Dec)
 
 ![Preview map](results/fig_preview_map_2026.png)
 
