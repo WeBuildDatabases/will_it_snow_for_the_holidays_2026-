@@ -1,8 +1,8 @@
 # Video script: "Will it snow where you are on Christmas?" (about 3 minutes)
 
-Narration runs at about 150 words a minute, about 460 words in total. Screen cues name
-sections of the results page. Lines marked [after Dec 21] are filled in once the real
-Christmas forecast exists.
+Narration runs at about 150 words a minute, about 440 words in total. Screen cues name
+sections of the results page. Written to record on Dec 6, before the Christmas forecast
+map exists.
 
 ---
 
@@ -32,9 +32,9 @@ Christmas forecast exists.
 > "So where would ten million rows pay off? Problems where the past looks like the future. How strong a new material is, from its recipe: the chemistry doesn't change each year. Which parts on a factory line will fail inspection, while the process stays the same. Medical or lab tables, where a few thousand well-measured cases are all you have. TabPFN-4 is at its best on small and medium tables like these, and with steady data, more rows should finally help."
 
 ### 2:20–2:45 · Christmas 2026
-**On screen:** "Daily forecasts: did they come true?", scroll the scorecard, then back to the map. [after Dec 21: show the forecast map]
+**On screen:** "Daily forecasts: did they come true?", scroll the scorecard, then back up to the map.
 
-> "Since December 6, TabPFN-4 has made a fresh forecast for every station each morning, and we check it against what happened a week later. And here's our Christmas forecast, made with data up to December 18. [after Dec 21: one sentence on where snow looks likely.]"
+> "And it's live. Every morning, TabPFN-4 makes a fresh forecast for every station, and a week later each station's own report says whether it was right. The first results arrive on December 11. On December 21, this map becomes our real Christmas forecast, made with data up to December 18. Until then, it shows how often each place has been white at Christmas."
 
 ### 2:45–3:00 · Limits and rerun
 **On screen:** "What it can't see", then a terminal running `make all` and the repo link.
