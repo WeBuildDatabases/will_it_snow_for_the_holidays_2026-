@@ -68,13 +68,13 @@ def timeline(ax, raw, phone):
     ax.axvspan(iss + 12 * h, days.max() + 24 * h, color="#f3f3f3", zorder=0)
     ax.axvline(iss, color=ACC, lw=1)
     fs = 11 if phone else 10.5
-    ax.text(iss - 10 * h, 6.15, "18 Dec: forecast made.\nGround is bare.", ha="right", va="top", color=ACC, fontsize=fs)
+    ax.text(iss - 10 * h, 6.15, "Dec 18: forecast made.\nGround is bare.", ha="right", va="top", color=ACC, fontsize=fs)
     ax.text(iss + 20 * h, 6.15, "Hidden from the model" if phone else "Everything to the right is hidden from the model",
             va="top", color=MID, fontsize=fs - 0.5, style="italic")
     ax.text(pd.Timestamp("2024-12-20") + 14 * h, 5.35,
-            "19 Dec: 5.5 in\nof new snow" if phone else "19 Dec: 5.5 inches of new snow\n(the model couldn't see it coming)",
+            "Dec 19: 5.5 in\nof new snow" if phone else "Dec 19: 5.5 inches of new snow\n(the model couldn't see it coming)",
             fontsize=fs - 1, color="#555", va="top")
-    ax.annotate("25 Dec:\n3 in" if phone else "25 Dec, the day forecast:\n3 inches on the ground",
+    ax.annotate("Dec 25:\n3 in" if phone else "Dec 25, the day forecast:\n3 inches on the ground",
                 xy=(tgt, 3.2), xytext=(pd.Timestamp("2024-12-27") + (20 if phone else 14) * h, 4.0 if phone else 3.0), va="top",
                 fontsize=fs - 0.5, color=SNOW, weight="bold", arrowprops=dict(arrowstyle="-", lw=0.6, color=SNOW))
     ax.set_ylim(0, 6.3)
@@ -87,14 +87,14 @@ def timeline(ax, raw, phone):
     ticks = pd.to_datetime(["2024-12-01", "2024-12-08", "2024-12-18", "2024-12-25", "2024-12-31"] if phone else
                            ["2024-12-01", "2024-12-08", "2024-12-15", "2024-12-18", "2024-12-25", "2024-12-31"])
     ax.set_xticks(ticks)
-    ax.set_xticklabels([t.strftime("%-d Dec") for t in ticks], color="#666", fontsize=fs - 1)
+    ax.set_xticklabels([t.strftime("Dec %-d") for t in ticks], color="#666", fontsize=fs - 1)
     ax.tick_params(length=0)
     ax.text(0, 1.08, "Snow on the ground, Dec 2024" if phone else "Snow on the ground each day at the station, December 2024", transform=ax.transAxes,
             fontsize=fs, color="#333")
 
 
 def step1(ax, q, fs):
-    ax.text(0, 0.97, "1  What it knew on 18 Dec", fontsize=fs + 2, weight="bold", va="top")
+    ax.text(0, 0.97, "1  What it knew on Dec 18", fontsize=fs + 2, weight="bold", va="top")
     rows = [("Snow on the ground", "none"), ("New snow, past week", f"{q.snow_7d / 25.4:.1f} in"),
             ("Average high, past week", f"{q.tmax_7d * 9 / 5 + 32:.0f} °F"), ("Average low, past week", f"{q.tmin_7d * 9 / 5 + 32:.0f} °F"),
             ("Usually white at Christmas here", f"{q.clim_rate:.0%}")]

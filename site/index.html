@@ -163,12 +163,11 @@ figcaption,.note,.mapkey li{font-size:15px;line-height:1.5}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
-  <p class="script">A White Christmas?</p>
   <h1>Will it snow where you are on Christmas?</h1>
-  <p class="lede"><strong>Predicting the weather has always been hard.</strong> We tried anyway, to see if you’ll have a snowy Christmas Day. <a href="#finding">See what we found</a>.</p>
-  <p class="lede"><span class="pill">Preview until 21 Dec</span> A map of white-Christmas odds at 13,456 US and Canadian weather stations. On 21 Dec it will be replaced by a TabPFN-4 forecast using data through 18 Dec. This preview is built from past records only.</p>
+  <p class="lede"><strong>Weather prediction is always tricky, but we gave it a shot.</strong> Our goal is to help you find out if you’ll have snow on the ground on Christmas Day. <a href="#finding">See what we found</a>.</p>
+  <p class="lede">Until December 21, you’ll see a map showing the odds of a white Christmas at 13,456 weather stations across the US and Canada. On December 21, we’ll update it with a TabPFN-4 forecast using data up to December 18. For now, this preview is based only on past records.</p>
   <figure class="herovid"><video controls muted loop playsinline preload="metadata" poster="video_poster.jpg" width="960" height="540" aria-label="15-second animation of historical white-Christmas odds across the US and Canada"><source src="white_christmas_web.mp4" type="video/mp4">Your browser can't play this video.</video>
-  <figcaption>15-second animation of historical white-Christmas odds (no sound). Its city figures are historical frequencies from NOAA (1991–2020) and Environment Canada, not a forecast, so they won't match the station dots below exactly.</figcaption></figure>
+  <figcaption>This is a 15-second animation showing historical odds of a white Christmas (there’s no sound). The city numbers come from NOAA (1991–2020) and Environment Canada, and show how often there was at least 1 inch of snow on the ground on Christmas Day in the past. These aren’t forecasts, so they might not match the station dots below exactly.</figcaption></figure>
   <div class="mapbox">
     <div class="maptools">
       <label for="reg">Zoom to a state or province</label>
@@ -182,9 +181,9 @@ figcaption,.note,.mapkey li{font-size:15px;line-height:1.5}
     <strong>How to read this map</strong>
     <ul style="margin:.4em 0 0">
       <li><strong>Each dot is a weather station.</strong></li>
-      <li><strong>Blue shade:</strong> how often that station had at least 1 inch of snow on the ground around Christmas (18 Dec to 1 Jan) over the last 22 winters (2004 to 2025). Darkest means nearly every report showed snow, palest means almost none did. It's a share of past daily reports, not a forecast probability.</li>
-      <li><strong>Red ring:</strong> the station's latest report (25 Nov to 3 Dec) showed at least 1 inch of snow. No ring can also mean no recent report: only 4,991 stations reported in that window.</li>
-      <li><strong>This is a history-based preview, not a forecast.</strong> The real forecast comes on 21 Dec.</li>
+      <li><strong>Blue shading</strong> shows how often each station had at least 1 inch of snow on the ground around Christmas (from December 18 to January 1) over the last 22 winters (2004 to 2025). The darkest blue means almost every report showed snow, while the lightest means almost none did. This is a share of past daily reports, not a forecast.</li>
+      <li><strong>Red ring:</strong> the station's latest report (Nov 25 to Dec 3) showed at least 1 inch of snow. No ring can also mean no recent report: only 4,991 stations reported in that window.</li>
+      <li><strong>This preview is based on history, not a forecast.</strong> The actual forecast will be available on December 21.</li>
     </ul>
       </div>
       </div>
@@ -202,7 +201,7 @@ figcaption,.note,.mapkey li{font-size:15px;line-height:1.5}
 
 <section class="band" id="scorecard"><div class="wrap">
   <h2>Daily forecasts: did they come true?</h2>
-  <p style="max-width:72ch">Each morning we pull the newest station reports from NOAA, the US weather agency (they arrive a day or two late). For every station that reported, TabPFN-4 gives a chance of at least 1 inch of snow on the ground 7 days later. It learns from the last 3 weeks of this winter plus 100,000 example days from past winters. When the day comes, the station's own report shows whether the guess was right. Guesses are saved when made and never changed.</p>
+  <p style="max-width:72ch">Every morning, we get the latest station reports from NOAA, the US weather agency (they usually arrive a day or two late). For each station that reported, TabPFN-4 predicts the chance of at least 1 inch of snow on the ground 7 days later. It learns from the last 3 weeks of this winter and 100,000 example days from past winters. When the day arrives, the station’s report shows what actually happened. We save each prediction as soon as it’s made and never change it.</p>
   <div class="controls"><input id="scq" type="search" placeholder="Find a station" aria-label="Find a station"><span class="small" id="scnote" style="color:var(--mute)"></span></div>
   <p id="sctally" style="max-width:75ch"></p>
   <div class="sckey small">
@@ -220,15 +219,15 @@ figcaption,.note,.mapkey li{font-size:15px;line-height:1.5}
 <section class="band"><div class="wrap grid">
   <div>
     <h2 id="finding">What we found: more past-winter examples made TabPFN&#8209;4 worse</h2>
-    <p>We asked a simple question at every US and Canadian weather station: <strong>will there be at least an inch of snow on the ground a week from now?</strong> Then we tested the answers on a whole winter the models had never seen (2024-25).</p>
-    <p>You might expect a model to get better the more past examples it learns from. TabPFN-4 got worse. Learning from 10 million past station-days, its forecasts had about 11% more error than learning from 100,000. LightGBM, the long-established method we compared it with, didn't change.</p>
-    <p class="clarify"><strong>Why this happens:</strong> more <em>historical weather</em> examples made TabPFN-4 worse because every winter is different. Snow patterns change from season to season, so millions of days from old winters bring along quirks that won't repeat this year. That is a feature of the weather-forecasting problem, not a flaw in the tool: LightGBM drops in exactly the same way when it isn't stopped early. This test says nothing against TabPFN-4 on tasks where the past looks like the future.</p>
+    <p>At every US and Canadian weather station, we asked a simple question: <strong>Will there be at least an inch of snow on the ground a week from now?</strong> We tested the answers on an entire winter the models hadn’t seen before (2024–25).</p>
+    <p>You might think a model would improve as it learns from more past examples. But TabPFN-4 actually performed worse. When it learned from 10 million past station-days, its forecasts had about 11% more error than when it learned from 100,000. LightGBM, a long-established method we compared it to, stayed the same.</p>
+    <p class="clarify"><strong>Here’s why:</strong> More <em>historical weather</em> examples made TabPFN-4 worse because every winter is different. Snow patterns change from year to year, so millions of days from old winters include quirks that won’t happen again. This is just part of the weather-forecasting challenge, not a problem with the tool itself. LightGBM also gets worse in the same way if it isn’t stopped early. This test doesn’t say anything bad about TabPFN-4 for tasks where the past is similar to the future.</p>
     </div>
-  <div class="findcol"><figure class="card"><picture><source media="(max-width:600px)" srcset="tufte_scaling_phone.png"><img src="tufte_scaling.png" alt="Chart of error score at 100k, 1M and 10M examples: TabPFN-4 rises from 0.1000 to 0.1117, TabPFN-3.5 from 0.0969 to 0.1059 at 1M, LightGBM flat at 0.0949 to 0.0946"></picture><figcaption>Error score as the number of examples grows (lower is better). Each dot is one run on a fresh random sample: three at 100k and 1M, two at 10M. TabPFN-3.5 at 1M had one run, shown hollow.</figcaption></figure>
+  <div class="findcol"><figure class="card"><picture><source media="(max-width:600px)" srcset="tufte_scaling_phone.png"><img src="tufte_scaling.png" alt="Chart of error score at 100k, 1M and 10M examples: TabPFN-4 rises from 0.1000 to 0.1117, TabPFN-3.5 from 0.0969 to 0.1059 at 1M, LightGBM flat at 0.0949 to 0.0946"></picture><figcaption>How the error score changes as the number of examples grows (lower is better). Each dot shows one run on a new random sample: three runs at 100k and 1M, and two at 10M. TabPFN-3.5 at 1M had just one run, which is shown as a hollow dot.</figcaption></figure>
     <div class="figs" style="border-top-color:var(--rule)">
       <div><div class="big">0.100</div><div class="small" style="color:var(--mute)">error score with 100k examples (lower is better)</div></div>
       <div><div class="big" style="color:var(--bark)">0.112</div><div class="small" style="color:var(--mute)">error score with 10M examples</div></div>
-      <div><div class="big">+0.011</div><div class="small" style="color:var(--mute)">the gap. Across two repeat runs the likely range was +0.008 to +0.014, well clear of zero, so it isn't luck</div></div>
+      <div><div class="big">+0.011</div><div class="small" style="color:var(--mute)">That’s the gap. Across two repeat runs, the likely range was +0.008 to +0.014, which is clearly above zero, so it’s not just luck.</div></div>
     </div>
     <p class="small" style="color:var(--mute)">The error score is explained in <a href="#how">How it works</a>. Entry for Advent of TabPFN-4, Door 01. We wrote down what we would test and how before any TabPFN result on the test winter existed (commit 707e699, with changes in 34048e2). <a href="https://github.com/WeBuildDatabases/will_it_snow_for_the_holidays_2026-">Code and write-up</a>.</p>
   </div>
@@ -238,25 +237,25 @@ figcaption,.note,.mapkey li{font-size:15px;line-height:1.5}
   <h2 id="how">How it works, in plain terms</h2>
   <figure class="howfig">
     <h3>How TabPFN-4 made one real forecast</h3>
-    <p class="sub">Minneapolis–St Paul airport. Forecast made on 18 Dec 2024 for Christmas Day, one week ahead, on a winter the model had never seen.</p>
-    <picture><source media="(max-width:600px)" srcset="how_it_works_phone.png"><img src="how_it_works.png" alt="On 18 Dec 2024 the ground at Minneapolis-St Paul airport was bare. From the station's readings (no snow on the ground, 0.3 inches of new snow in the past week, average high of 27 F, usually white at Christmas 77% of the time) and 100,000 past examples, TabPFN-4 gave an 81% chance of at least 1 inch of snow on Christmas Day. Of the 20 past days most like this one, 14 had snow a week later. A storm dropped 5.5 inches the next day and 3 inches were on the ground on Christmas Day."></picture>
-    <figcaption>Most models, like LightGBM, are trained on your data first. TabPFN-4 isn't: its makers trained it in advance on millions of made-up practice tables, so it learns from the examples on the spot, each time it answers. In the main test it was given 100,000 or 10 million examples. Our best explanation for why 10 million did worse: it leans on lookalike days from particular past winters whose quirks don't repeat.</figcaption>
+    <p class="sub">Minneapolis–St Paul airport. Forecast made on Dec 18, 2024 for Christmas Day, one week ahead, on a winter the model had never seen.</p>
+    <picture><source media="(max-width:600px)" srcset="how_it_works_phone.png"><img src="how_it_works.png" alt="On Dec 18, 2024 the ground at Minneapolis-St Paul airport was bare. From the station's readings (no snow on the ground, 0.3 inches of new snow in the past week, average high of 27 F, usually white at Christmas 77% of the time) and 100,000 past examples, TabPFN-4 gave an 81% chance of at least 1 inch of snow on Christmas Day. Of the 20 past days most like this one, 14 had snow a week later. A storm dropped 5.5 inches the next day and 3 inches were on the ground on Christmas Day."></picture>
+    <figcaption>Most models, like LightGBM, are trained on your data first. TabPFN-4 is different. Its creators trained it ahead of time on millions of made-up practice tables, so it learns from the examples right when it answers. In our main test, it used either 100,000 or 10 million examples. We think it did worse with 10 million because it leaned on similar-looking days from particular past winters, whose quirks don’t repeat.</figcaption>
   </figure>
   <div class="explain">
     <div class="card">
       <h3>What we predict</h3>
-      <p>For every weather station and every day, the model gives a chance that there will be <strong>at least 1 inch (25 mm) of snow on the ground 7 days later</strong>, such as 70%. It only sees what the station measured up to that day: snow depth, recent snowfall, rain and temperatures, plus where the station is and how often it usually has snow at that time of year. A week later the station's own report says whether there was snow.</p>
+      <p>For each weather station and each day, the model predicts the chance of <strong>at least 1 inch (25 mm) of snow on the ground 7 days later</strong>, like 70%. It only uses what the station measured up to that day (snow depth, recent snowfall, rain, and temperatures), plus where the station is and how often it usually has snow at that time of year. A week later, the station’s report shows if there was snow.</p>
     </div>
     <div class="card">
       <h3>How a forecast is graded</h3>
-      <p>Once we know what happened, each forecast gets an <strong>error score</strong> (statisticians call it the Brier score). Take the gap between the chance given and what happened, counting snow as 1 and no snow as 0, and square it. Lower is better and 0 is perfect.</p>
+      <p>After we know what happened, each forecast gets an <strong>error score</strong> (statisticians call this the Brier score). You take the difference between the predicted chance and what actually happened (snow counts as 1, no snow as 0), then square it. Lower scores are better, and 0 is perfect.</p>
       <table class="mini"><tbody>
         <tr><td>Says 90%, snow</td><td>(0.9 − 1)²</td><td>0.01</td></tr>
         <tr><td>Says 40%, no snow</td><td>(0.4 − 0)²</td><td>0.16</td></tr>
         <tr><td>Says 70%, no snow</td><td>(0.7 − 0)²</td><td>0.49</td></tr>
         <tr><td><strong>Average</strong></td><td></td><td><strong>0.22</strong></td></tr>
       </tbody></table>
-      <p>Squaring means a confident wrong call costs the most. We average over about 200,000 forecasts. For scale: always saying 50% scores 0.25, and simply guessing each station's usual snow rate scores 0.123. TabPFN-4 scores 0.100 with 100k examples, about 19% less error than that simple guess, but 0.112 with 10M, only about 9% less.</p>
+      <p>Squaring the difference means that being confidently wrong is penalized the most. We average the scores over about 200,000 forecasts. For comparison: always guessing 50% gives a score of 0.25, and just guessing each station’s usual snow rate gives 0.123. TabPFN-4 scores 0.100 with 100,000 examples (about 19% less error than the simple guess), but 0.112 with 10 million (only about 9% less).</p>
     </div>
   </div>
   <details class="card vsbox" open style="margin-top:14px;padding:16px 18px">
@@ -268,21 +267,21 @@ figcaption,.note,.mapkey li{font-size:15px;line-height:1.5}
       <tr><td>What stops it learning the wrong lessons</td><td data-l="LightGBM">It keeps checking itself on a winter it isn't learning from, and stops adding trees as soon as that check stops improving (called early stopping)</td><td data-l="TabPFN-4">Nothing we can adjust. That is why more examples from past winters can pull it toward quirks of those winters</td></tr>
       <tr><td>Result here</td><td data-l="LightGBM">0.095, the same from 100k to 15M examples</td><td data-l="TabPFN-4">0.100 with 100k, 0.112 with 10M</td></tr>
     </tbody></table></div>
-    <p class="small" style="color:var(--mute);margin:.5em 0 0">In one line: TabPFN-4 has practised learning so much that it can learn a table on the spot. That shines on small and medium tables. On this big task, where each winter behaves a little differently, the method that checks itself and stops in time did better.</p>
+    <p class="small" style="color:var(--mute);margin:.5em 0 0">In short: TabPFN-4 has practiced learning so much that it can learn from a table right away. This works best on small and medium tables. For this big task, where each winter is a bit different, the method that checks itself and stops at the right time did better.</p>
   </details>
-  <div class="card limit"><h3>What it can't see</h3><p>The model only sees what stations have already measured. It sees no weather forecasts, radar or storm tracks. A storm that hasn't arrived yet is invisible to it, so it can't foresee a surprise snowfall a week out; it reacts once snow is on the ground. Most of its skill comes from "snow that's there tends to stay", and most of its misses fall on the days snow arrives or melts. The general lesson: a model can only predict from the signals it is given, and more rows of the same signals can't add what they don't contain.</p></div>
+  <div class="card limit"><h3>What it can't see</h3><p>The model only uses what stations have already measured. It doesn’t see weather forecasts, radar, or storm tracks. If a storm hasn’t arrived yet, the model can’t see it, so it can’t predict a surprise snowfall a week ahead. It only reacts once snow is on the ground. Most of its accuracy comes from the idea that “snow that’s there tends to stay,” and most of its mistakes happen on days when snow arrives or melts. The main takeaway: a model can only predict using the information it has, and adding more of the same data won’t help if that data doesn’t include what you want to know.</p></div>
 </div></section>
 
 <section class="band"><div class="wrap">
   <div class="otherchecks">
     <h2>Other things we checked</h2>
     <ul>
-      <li><strong>The older TabPFN-3.5 behaves the same way.</strong> It also gets worse with more past-winter examples, and it was slightly more accurate at the sizes both versions can handle. TabPFN-4's new ability is taking 10M examples instead of about 1M, and here that extra room didn't help. TabPFN-4 was much faster, though: 105 seconds against 36 minutes at 1M examples.</li>
-      <li><strong>It got worse everywhere.</strong> Snowy places, rarely snowy places, and places where snow is a toss-up all saw more error with 10M examples, most of all the toss-up places. It also got worse on stations it had never seen.</li>
-      <li><strong>Using only days near Christmas didn't fix it.</strong> Learning only from 1 Dec to 10 Jan of past winters still got worse with more examples.</li>
-      <li><strong>This winter's own data helps.</strong> Adding what stations have reported so far this winter to 100k past examples gave the best forecasts for 18 Dec. That is the setup the 21 Dec Christmas map will use.</li>
+      <li><strong>The older TabPFN-3.5 shows the same pattern.</strong> It also gets worse with more past-winter examples and was a bit more accurate at the sizes both versions can handle. TabPFN-4’s new feature is handling 10 million examples instead of about 1 million, but in this case, the extra capacity didn’t help. However, TabPFN-4 was much faster: 105 seconds compared to about 36 minutes at 1 million examples.</li>
+      <li><strong>The results got worse everywhere.</strong> Snowy places, rarely snowy places, and places where snow is a toss-up (about a 50/50 chance) all saw more error with 10 million examples, especially the toss-up places. It also performed worse on stations it hadn’t seen before.</li>
+      <li><strong>Focusing just on days near Christmas did not solve the problem.</strong> Even when it learned only from December 1 to January 10 of past winters, the results got worse as more examples were added.</li>
+      <li><strong>Using data from this winter helps.</strong> In our test using data up to December 18, combining this winter’s reports with 100,000 past examples gave the most accurate forecasts. This is the approach the December 21 Christmas map will use.</li>
     </ul>
-    <p class="small" style="color:var(--mute)">All of these are one winter of testing. The winter before (2023-24) pointed the same way. Full numbers are in the appendix below.</p>
+    <p class="small" style="color:var(--mute)">All these results come from testing over one winter. The previous winter (2023–24) showed the same pattern. Full details are in the appendix below.</p>
   </div>
 </div></section>
 
@@ -327,26 +326,26 @@ figcaption,.note,.mapkey li{font-size:15px;line-height:1.5}
   </div>
 
   <h3>Why we think it gets worse</h3>
-  <p>On stations the model never saw, Brier went from 0.1005 to 0.1120 (seed 0). On days with thin snow cover a week earlier (1 to 99 mm), the hardest case, it went from 0.206 to 0.226, while LightGBM scored about 0.199. This was diagnosed on the 2023-24 validation winter, before scoring the test winter.</p>
+  <p>On stations the model never saw, Brier went from 0.1005 to 0.1120 (seed 0). On days with thin snow cover a week earlier (1 to 99 mm), the hardest case, it went from 0.206 to 0.226, while LightGBM scored about 0.199. This was diagnosed on the 2023–24 validation winter, before scoring the test winter.</p>
   <ul>
     <li>LightGBM fails the same way without early stopping: with 90, 500 and 2,000 trees it scores 0.096, 0.103 and 0.110.</li>
     <li>TabPFN-4's calibration error grows from 0.0035 to 0.0074, and its resolution drops from 0.140 to 0.131.</li>
-    <li>Near-Christmas window (1 Dec to 10 Jan), added after the fact: on those test days, 100k scored 0.116 and the whole 5.1M-row window 0.128 (+0.0122, CI 0.0112 to 0.0133). LightGBM stayed flat.</li>
+    <li>Near-Christmas window (Dec 1 to Jan 10), added after the fact: on those test days, 100k scored 0.116 and the whole 5.1M-row window 0.128 (+0.0122, CI 0.0112 to 0.0133). LightGBM stayed flat.</li>
     <li>Dropping the one feature that identifies the winter didn't fix it: 0.0995 at 100k and 0.108 at 1M.</li>
   </ul>
 
   <h3>Adding the current winter's data</h3>
-  <p>A forecaster on 18 Dec knows this winter's reports so far. Here the model gets the current winter up to the cutoff, plus 0, 100k or about 10M rows of history.</p>
+  <p>A forecaster on Dec 18 knows this winter's reports so far. Here the model gets the current winter up to the cutoff, plus 0, 100k or about 10M rows of history.</p>
   <ul>
     <li>Current winter + 100k history beat 100k history alone by 0.0028 Brier (CI 0.0014 to 0.0042), on 4 of the 6 forecast dates.</li>
-    <li>Current winter alone beat adding 100k history by 0.012 (CI 0.003 to 0.022), but not on every date: at the 18 Dec cutoff, the one the map uses, adding history helped by 0.037.</li>
+    <li>Current winter alone beat adding 100k history by 0.012 (CI 0.003 to 0.022), but not on every date: at the Dec 18 cutoff, the one the map uses, adding history helped by 0.037.</li>
     <li>10M history instead of 100k was worse on all 3 dates tested, by 0.013 (CI 0.007 to 0.021). This is the only current-winter result that meets the pre-registered bar.</li>
-    <li>Best at the 18 Dec cutoff: current winter + 100k history, Brier 0.101 against 0.114 with 10M.</li>
+    <li>Best at the Dec 18 cutoff: current winter + 100k history, Brier 0.101 against 0.114 with 10M.</li>
   </ul>
 
   <h3>Setup</h3>
   <ul>
-    <li><strong>Data:</strong> NOAA GHCN-Daily, US and Canada, 15 Nov to 15 Mar. Training pool: winters 2004-05 to 2022-23 (14.9M station-days); validation 2023-24; test 2024-25. 10% of stations are held out entirely.</li>
+    <li><strong>Data:</strong> NOAA GHCN-Daily, US and Canada, Nov 15 to Mar 15. Training pool: winters 2004–05 to 2022–23 (14.9M station-days); validation 2023–24; test 2024–25. 10% of stations are held out entirely.</li>
     <li><strong>Task:</strong> at least 25 mm (1 inch) of snow on the ground 7 days ahead. Features use only data up to 7 days before the day being predicted, and tests check for leaks.</li>
     <li><strong>Sizes:</strong> nested random samples of 100k, 1M and 10M rows. TabPFN-4 and LightGBM run at every size, TabPFN-3.5 up to 1M.</li>
     <li><strong>Hardware:</strong> TabPFN runs on Prior Labs' hosted API, whose hardware isn't disclosed. The client and LightGBM ran on x86_64 with 4 CPUs and 16 GB RAM. Times are client wall-clock, with fit and predict measured separately.</li>
@@ -361,8 +360,8 @@ figcaption,.note,.mapkey li{font-size:15px;line-height:1.5}
 
   <h3>Caveats</h3>
   <ul>
-    <li>The test is one winter. The 2023-24 validation winter showed the same direction.</li>
-    <li>Two seeds at 10M and three at 1M. The second 10M seed and third 1M seed were added on 6 Dec after Prior Labs raised the quota, and are reported whatever they showed. At 100k the three seeds range over 0.0022, far smaller than the 0.011 gap.</li>
+    <li>The test is one winter. The 2023–24 validation winter showed the same direction.</li>
+    <li>Two seeds at 10M and three at 1M. The second 10M seed and third 1M seed were added on Dec 6 after Prior Labs raised the quota, and are reported whatever they showed. At 100k the three seeds range over 0.0022, far smaller than the 0.011 gap.</li>
     <li>The simple baselines (not TabPFN) were scored once on the test winter during debugging, before pre-registration.</li>
     <li>Some stations skip zero snow-depth reports, which inflates the snow rate. We keep station-winters that report snow depth on at least 80% of their precipitation days.</li>
     <li>We can't tell whether the API subsamples very large contexts, so we describe the 10M runs as "10M rows submitted". Predict time does grow with context size.</li>
@@ -371,11 +370,11 @@ figcaption,.note,.mapkey li{font-size:15px;line-height:1.5}
   <h3>Rerun it</h3>
   <p><code>pip install -r requirements.txt</code>, then <code>make all</code> rebuilds the data, features, tests, baselines and every chart from cached predictions, without calling the API. With a Prior Labs key set, <code>make full</code> re-runs the TabPFN models.</p>
 </details>
-  <footer>Data: NOAA GHCN-Daily on AWS Open Data (public domain). Borders: Natural Earth (public domain). Menne et al. 2012, doi:10.1175/JTECH-D-11-00103.1. Snapshot of 5 Dec 2026.</footer>
+  <footer>Data: NOAA GHCN-Daily on AWS Open Data (public domain). Borders: Natural Earth (public domain). Menne et al. 2012, doi:10.1175/JTECH-D-11-00103.1. Snapshot of Dec 5, 2026.</footer>
 </div></section>
 
 <script>{
-const rows=[["TabPFN-4 (mean of 3 / 3 / 2 seeds)","0.1000","0.1071","0.1117",""],["TabPFN-3.5","0.0969","0.1059","",""],["TabPFN-4 without the winter-revealing feature (seed 0; with it: 0.1003, 0.1074)","0.0995","0.1082","",""],["LightGBM, early stop on 2023-24","0.0949","0.0949","0.0946","0.0946"],["LightGBM, early stop on 2022-23","0.0950","0.0949","0.0946","0.0946"]];
+const rows=[["TabPFN-4 (mean of 3 / 3 / 2 seeds)","0.1000","0.1071","0.1117",""],["TabPFN-3.5","0.0969","0.1059","",""],["TabPFN-4 without the winter-revealing feature (seed 0; with it: 0.1003, 0.1074)","0.0995","0.1082","",""],["LightGBM, early stop on 2023–24","0.0949","0.0949","0.0946","0.0946"],["LightGBM, early stop on 2022–23","0.0950","0.0949","0.0946","0.0946"]];
 document.getElementById('tb').innerHTML=rows.map(r=>{const base=parseFloat(r[1]);return '<tr>'+r.map((c,i)=>'<td'+(i>1&&c&&parseFloat(c)>base+0.002?' class="worse"':'')+'>'+c+'</td>').join('')+'</tr>'}).join('');
 const cost=[["TabPFN-4, 100k examples","2 s","17 s","0.3M"],["TabPFN-4, 1M examples","4 s","1 min 45 s","3.2M"],["TabPFN-4, 10M examples (run 1)","26 s","52 min","3.2M to 5.2M*"],["TabPFN-4, 10M examples (run 2, run alone)","23 s","52 min","3.2M"],["TabPFN-4, this winter + 10M past examples (each of 3 runs, 44k days forecast)","14 to 27 s","25 to 41 min","2.2M"],["TabPFN-3.5, 100k examples","1 s","1 min 49 s","about 0.3M*"],["TabPFN-3.5, 1M examples","3 s","36 min","3.2M to 5.2M*"],["LightGBM on our own computer, 100k / 1M / 10M / 14.9M examples","6 s / 14 s / 2 min / 3 min","under 1 s","free"]];
 document.getElementById('cost').innerHTML=cost.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
@@ -442,7 +441,7 @@ fetch("map_2026.json").then(r=>r.json()).then(d=>{S=d.stations;
 const board=document.getElementById("scboard"),q=document.getElementById("scq"),more=document.getElementById("scmore"),reg=document.getElementById("reg");
 let SC=null,shown=10;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en-GB",{month:"short",day:"numeric",timeZone:"UTC"});
+const fmt=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
 const flake=c=>`<svg viewBox="-8 -8 16 16" aria-hidden="true"><g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><line x1="0" y1="-6.5" x2="0" y2="6.5"/><line x1="0" y1="-6.5" x2="0" y2="6.5" transform="rotate(60)"/><line x1="0" y1="-6.5" x2="0" y2="6.5" transform="rotate(120)"/></g></svg>`;
 const ex=c=>`<svg viewBox="-8 -8 16 16" aria-hidden="true"><g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><line x1="-4.5" y1="-4.5" x2="4.5" y2="4.5"/><line x1="4.5" y1="-4.5" x2="-4.5" y2="4.5"/></g></svg>`;
 const shade=p=>`var(--s${Math.min(4,Math.floor(p*5))})`;
