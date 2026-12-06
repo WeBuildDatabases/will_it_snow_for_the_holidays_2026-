@@ -10,9 +10,16 @@ records, and asked a simple question: does TabPFN-4 forecast better when it lear
 
 ## What we found
 
-**No. More examples made TabPFN-4 worse.** Tested on a whole winter no model had seen
+**No. More past-winter examples made TabPFN-4 worse.** Tested on a whole winter no model had seen
 (2024-25), its forecasts had about 11% more error with 10 million examples than with
 100,000. LightGBM, the long-established method we compared it with, didn't change.
+
+**Why:** more *historical weather* examples made TabPFN-4 worse because every winter is
+different. Snow patterns change from season to season, so millions of days from old
+winters bring along quirks that won't repeat this year. That is a feature of the
+weather-forecasting problem, not a flaw in the tool: LightGBM drops in exactly the same
+way when it isn't stopped early. This test says nothing against TabPFN-4 on tasks where
+the past looks like the future.
 
 - **It isn't luck.** We repeated the big run on a fresh random sample and got the same result. The likely range for the gap is well clear of zero.
 - **It got worse everywhere:** snowy places, rarely snowy places, toss-up places, and stations it had never seen.

@@ -66,6 +66,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 .vsbox summary{cursor:pointer;list-style:none}.vsbox summary::-webkit-details-marker{display:none}.vsbox summary::after{content:" (tap to show)";font-size:13px;color:var(--mute)}.vsbox[open] summary::after{content:""}
 @media(max-width:600px){#scnote{flex-basis:100%}.explain .card p{margin:.4em 0}}
 .howfig{margin:6px 0 18px;background:#fff;border-radius:10px;padding:18px 20px;color:#222}.howfig h3{font:600 20px/1.25 "Inter Tight",sans-serif;margin:0 0 4px;color:#111}.howfig .sub{margin:0 0 10px;color:#555;max-width:80ch}.howfig img{width:100%;height:auto;display:block}.howfig figcaption{margin-top:10px;color:#555;font-size:14.5px;max-width:85ch}@media(max-width:600px){.howfig{padding:14px 12px}}
+.clarify{border-left:3px solid var(--rule);padding:4px 0 4px 14px;margin:14px 0}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
@@ -124,9 +125,10 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 
 <section class="band"><div class="wrap grid">
   <div>
-    <h2 id="finding">What we found: more examples made TabPFN&#8209;4 worse</h2>
+    <h2 id="finding">What we found: more past-winter examples made TabPFN&#8209;4 worse</h2>
     <p>We asked a simple question at every US and Canadian weather station: <strong>will there be at least an inch of snow on the ground a week from now?</strong> Then we tested the answers on a whole winter the models had never seen (2024-25).</p>
     <p>You might expect a model to get better the more past examples it learns from. TabPFN-4 got worse. Learning from 10 million past station-days, its forecasts had about 11% more error than learning from 100,000. LightGBM, the long-established method we compared it with, didn't change.</p>
+    <p class="clarify"><strong>Why this happens:</strong> more <em>historical weather</em> examples made TabPFN-4 worse because every winter is different. Snow patterns change from season to season, so millions of days from old winters bring along quirks that won't repeat this year. That is a feature of the weather-forecasting problem, not a flaw in the tool: LightGBM drops in exactly the same way when it isn't stopped early. This test says nothing against TabPFN-4 on tasks where the past looks like the future.</p>
     <div class="figs" style="border-top-color:var(--rule)">
       <div><div class="big">0.100</div><div class="small" style="color:var(--mute)">error score with 100k examples (lower is better)</div></div>
       <div><div class="big" style="color:var(--red)">0.112</div><div class="small" style="color:var(--mute)">error score with 10M examples</div></div>
