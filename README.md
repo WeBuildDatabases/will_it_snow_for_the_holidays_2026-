@@ -1,11 +1,28 @@
-# Will It Be a White Christmas? TabPFN-4 at 10M rows
+# Will It Be a White Christmas? Does more data help TabPFN-4?
 
 Entry for Prior Labs' Advent of TabPFN-4, Door 01 ("Go Big with TabPFN-4").
 **Draft. The 2026 map is still to come (21 Dec).**
 
 Will there be at least an inch (25 mm) of snow on the ground a week from now? We
-predicted this for every US and Canadian weather station in NOAA GHCN-Daily, and asked
-whether training TabPFN-4 on 10M station-days beats training it on 100k.
+predicted this for every US and Canadian weather station, using NOAA's daily station
+records, and asked a simple question: does TabPFN-4 forecast better when it learns from
+10 million past station-days instead of 100,000?
+
+## What we found
+
+**No. More examples made TabPFN-4 worse.** Tested on a whole winter no model had seen
+(2024-25), its forecasts had about 11% more error with 10 million examples than with
+100,000. LightGBM, the long-established method we compared it with, didn't change.
+
+- **It isn't luck.** We repeated the big run on a fresh random sample and got the same result. The likely range for the gap is well clear of zero.
+- **It got worse everywhere:** snowy places, rarely snowy places, toss-up places, and stations it had never seen.
+- **The older TabPFN-3.5 does the same,** and was slightly more accurate at the sizes both can handle. TabPFN-4 was much faster.
+- **Our best explanation:** with millions of rows from 19 past winters, the model leans on lookalike days from particular winters whose quirks don't repeat. LightGBM avoids this because it checks itself on a separate winter and stops learning in time.
+- **What does help:** adding this winter's own reports so far. The Christmas map uses that setup.
+
+We wrote down the tests and the bar for success before any TabPFN result on the test
+winter existed (see [PREREGISTRATION.md](PREREGISTRATION.md)). Full numbers are in the
+[technical appendix](#technical-appendix-for-judges).
 
 ## Will it snow where you are on Christmas? (preview until 21 Dec)
 
@@ -20,7 +37,7 @@ whether training TabPFN-4 on 10M station-days beats training it on 100k.
 
 **What we predict.** For every weather station and every day, the model gives a chance that there will be at least 1 inch (25 mm) of snow on the ground 7 days later, such as 70%. It only sees what the station measured up to that day (snow depth, recent snowfall, rain, temperatures), plus where the station is and its usual snow rate for the time of year. A week later the station's own report gives the answer.
 
-**How a forecast is scored.** The Brier score grades each forecast once the answer is known: the square of the gap between the chance given and what happened (1 for snow, 0 for none). Lower is better, and 0 is perfect.
+**How a forecast is graded.** Once we know what happened, each forecast gets an error score (statisticians call it the Brier score). Take the gap between the chance given and what happened, counting snow as 1 and no snow as 0, and square it. Lower is better, and 0 is perfect.
 
 | Forecast | Penalty |
 |---|---|
@@ -29,25 +46,45 @@ whether training TabPFN-4 on 10M station-days beats training it on 100k.
 | Says 70%, no snow | (0.7 − 0)² = 0.49 |
 | **Average** | **0.22** |
 
-We average over about 200,000 test forecasts. Always saying 50% scores 0.25. The station's usual snow rate alone scores 0.123. TabPFN-4 scores 0.100 with 100k rows, removing about 19% of that error, but 0.112 with 10M rows, removing about 9%.
+Squaring means a confident wrong call costs the most. We average over about 200,000 test forecasts. For scale: always saying 50% scores 0.25, and simply guessing each station's usual snow rate scores 0.123. TabPFN-4 scores 0.100 with 100k examples, about 19% less error than that simple guess, but 0.112 with 10M, only about 9% less.
 
-**How TabPFN-4 forecasts.** Most models, like LightGBM, are trained on your data: they study it over and over and build their own rules. TabPFN-4 skips that step. Like earlier TabPFN versions ([Hollmann et al., Nature 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/)), it was pre-trained once by its makers on huge numbers of computer-generated tables, so it already knows how to learn from a table. To forecast, we send it two things at once: example rows (past days with what happened a week later; these are the 100k, 1M or 10M training rows) and question rows (new days with no answer yet). It reads both together in one pass ([Prior Labs describes up to 10M rows of context in a single forward pass](https://www.marktechpost.com/2026/12/02/prior-labs-tabpfn-4-tabular-foundation-model-10-million-rows/)) and returns a chance of snow for each question. Nothing about our data is trained into it. Our reading of why more examples hurt: with 10M rows from 19 past winters, it leans on lookalike days from particular winters whose quirks don't repeat.
+**How TabPFN-4 forecasts.** Most models, like LightGBM, are trained on your data: they study it over and over and build their own rules. TabPFN-4 skips that step. Like earlier TabPFN versions ([Hollmann et al., Nature 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/)), its makers trained it once, in advance, on huge numbers of computer-generated practice tables, so it already knows how to learn from a table. To forecast, we send it two things at once: examples (past days, each with what happened a week later; these are the 100k, 1M or 10M rows) and questions (new days with no answer yet). It reads both together in one pass ([Prior Labs describes up to 10M rows of context in a single forward pass](https://www.marktechpost.com/2026/12/02/prior-labs-tabpfn-4-tabular-foundation-model-10-million-rows/)) and returns a chance of snow for each question. Nothing is stored; the examples work like notes it glances at before answering. Our best explanation for why more examples hurt: with 10M rows from 19 past winters, it leans on lookalike days from particular winters whose quirks don't repeat.
 
 **TabPFN-4 against the usual approach, LightGBM.**
 
 | | LightGBM | TabPFN-4 |
 |---|---|---|
-| What it is | A long-established standard for tables of data, and the usual benchmark | A PFN, or Prior-data Fitted Network: a neural network pre-trained on huge numbers of made-up practice tables, so it already knows how to learn from a new one |
-| Method | Gradient boosting (gradient-boosted decision trees): trees are added one at a time, each trained to correct the errors the earlier trees still make | A transformer, the same family of neural network as large language models. Like earlier TabPFN versions, it uses attention: each question row is compared with the example rows, and the most relevant examples weigh most in its answer |
-| How it uses our data | Trained from scratch: hundreds of small yes/no decision trees, each fixing the mistakes of the ones before | In-context learning: no training. It reads the example rows alongside the questions in one pass, and keeps nothing afterwards |
-| What stops it overfitting | Early stopping on a held-out winter | Nothing it can tune on our data |
-| Result here | 0.095, flat from 100k to 15M rows | 0.100 at 100k, 0.112 at 10M |
+| What it is | A long-established standard for tables of data, and the usual yardstick | A PFN, or Prior-data Fitted Network: a neural network trained in advance on huge numbers of made-up practice tables, so it already knows how to learn from a new one |
+| Method | Gradient boosting: it builds hundreds of small yes/no decision trees ("snow depth over 3 inches? below freezing?"), adding them one at a time, each fixing mistakes the earlier ones still make | A transformer, the same kind of neural network behind chatbots. It uses attention: it compares each question with the examples and gives the most similar ones the most say in its answer |
+| How it uses our data | Trained from scratch on our examples, which takes minutes | Learning on the spot (in-context learning): no training. It reads the examples alongside the questions in one go, and keeps nothing afterwards |
+| What stops it learning the wrong lessons | It keeps checking itself on a winter it isn't learning from, and stops adding trees when that check stops improving (early stopping) | Nothing we can adjust, so more examples from past winters can pull it toward their quirks |
+| Result here | 0.095, the same from 100k to 15M examples | 0.100 with 100k, 0.112 with 10M |
 
-In one line: TabPFN-4 has practised learning so much that it can learn a table on the spot. Its strength is small and medium tables with no training; on this large task with a shifting target, the trained model with early stopping did better.
+In one line: TabPFN-4 has practised learning so much that it can learn a table on the spot. That shines on small and medium tables. On this big task, where each winter behaves a little differently, the method that checks itself and stops in time did better.
 
 **What it can't see.** The model only sees what stations have already measured: no weather forecasts, radar or storm tracks. A storm that hasn't arrived yet is invisible to it, so it can't foresee a surprise snowfall a week out; it reacts once snow is on the ground. Most of its skill comes from "snow that's there tends to stay", and most misses fall on the days snow arrives or melts. The general lesson: a model can only predict from the signals it is given, and more rows of the same signals can't add what they don't contain.
 
-## Headline (test winter 2024-25, pre-registered)
+## Daily forecasts: did they come true?
+
+Each morning a scheduled run pulls NOAA's newest station reports (they arrive a day or
+two late), and TabPFN-4 gives every reporting station a chance of snow on the ground 7
+days later. It learns from the last 3 weeks of this winter plus 100,000 example days
+from past winters. When the day comes, the station's own report shows whether the guess
+was right. Guesses are saved when made and never changed
+(`results/scorecard/forecasts.csv`, built by `src/daily_forecast.py`).
+
+## Technical appendix (for judges)
+
+**Words used below.**
+- **Brier score:** the error score above, the average squared gap between forecast chance and outcome. Lower is better.
+- **Seed:** one repeat run with a different random sample of examples.
+- **95% CI:** confidence interval, the range the true gap very likely falls in, found by re-sampling stations or week-and-region blocks many times (a paired bootstrap).
+- **Climatology:** the simple guess "this station's usual snow rate for this time of year". **Persistence:** "whatever was on the ground 7 days earlier".
+- **Calibration / reliability:** whether a 70% forecast comes true about 70% of the time. **Resolution:** how well forecasts separate snowy days from bare ones.
+- **Context rows / training rows:** the examples sent to TabPFN with each request.
+- **Pre-registration:** writing down the tests and the success bar before seeing results.
+
+### Headline (test winter 2024-25, pre-registered)
 
 **On a new winter, more past-winter rows made TabPFN-4 worse, not better.**
 
@@ -68,7 +105,7 @@ All values are Brier scores (lower is better) on a fixed sample of 200k test row
 
 ![Brier vs training rows](results/tufte_scaling.png)
 
-## TabPFN-3.5 vs TabPFN-4: what the 10× buys here
+### TabPFN-3.5 vs TabPFN-4: what the 10× buys here
 
 TabPFN-4's headline capability is context size: 10M rows against TabPFN-3.5's limit of
 about 1M. On the same data and the same nested samples:
@@ -77,7 +114,7 @@ about 1M. On the same data and the same nested samples:
 |---|---|---|---|
 | 100k (3 seeds) | 0.0969 | 0.1000 | +0.0030 (0.0028 to 0.0033) |
 | 1M (seed 0) | 0.1059 | 0.1074 | +0.0014 (0.0011 to 0.0018) |
-| 10M | over its limit | 0.1123 | n/a |
+| 10M (2 seeds) | over its limit | 0.1117 | n/a |
 
 - At the sizes both can run, TabPFN-3.5 is slightly but clearly better.
 - TabPFN-4 is far faster to predict at 1M: 105 s against 36 min. The 3.5 run overlapped with another job, though, so treat the ratio as rough.
@@ -85,14 +122,14 @@ about 1M. On the same data and the same nested samples:
 - Both versions lose accuracy with more past-winter rows in the same way.
 
 
-### Where it gets worse
+#### Where it gets worse
 
 The loss is broad. It is largest at stations with a medium snow frequency, where the
 answer is least obvious, and smallest at stations where snow is rare.
 
 ![Brier at 100k, 1M and 10M by station snow frequency](results/tufte_terciles.png)
 
-### Why (diagnosed on the validation winter, before scoring test)
+#### Why (diagnosed on the validation winter, before scoring test)
 
 More rows from past winters let the model fit patterns specific to those winters, and
 those patterns don't carry over to a new one.
@@ -120,7 +157,7 @@ the high ones.
 
 See [PREREGISTRATION.md](PREREGISTRATION.md), section D1.
 
-## The operational forecast: current-winter context (D4)
+### The operational forecast: current-winter context (D4)
 
 A forecaster issuing on 18 Dec knows everything observed so far this winter. In this
 setup, TabPFN-4's context is the current winter's rows up to the cutoff, plus 0,
@@ -131,7 +168,7 @@ setup, TabPFN-4's context is the current winter's rows up to the cutoff, plus 0,
 - **More history hurts here too:** current winter + 10M history is worse than current winter + 100k by 0.0133 (CI 0.0066 to 0.0213, by region), on all 3 issue dates tested (1 Dec, 18 Dec, 15 Jan). This is the only D4 contrast that passes the pre-registered same-sign rule.
 - **The 2026 map** will therefore use current winter + 100k history, the best setting at the 18 Dec cutoff (0.1008, against 0.1140 with 10M and 0.1379 with the current winter alone).
 
-## Post-hoc check: training only on days near Christmas (not pre-registered)
+### Post-hoc check: training only on days near Christmas (not pre-registered)
 
 Asked on 6 Dec: is the 10M loss caused by mixing November and March days into a Christmas forecast? We trained only on training-winter days from 1 Dec to 10 Jan (5.1M rows, so 10M isn't possible) and scored the 70,255 test rows in the same window (`src/window_test.py`, 2.33M credits, seed 0).
 
@@ -142,7 +179,7 @@ Asked on 6 Dec: is the 10M loss caused by mixing November and March days into a 
 
 More rows still hurt TabPFN-4: +0.0122 Brier (95% CI 0.0112 to 0.0133, by station). Narrowing to near-Christmas days made it worse at both sizes. So month mixing isn't the cause, which fits the explanation that the model learns quirks of individual past winters.
 
-## Cost and runtime (hosted API)
+### Cost and runtime (hosted API)
 
 | Run | Fit (s) | Predict 283k rows (s) | Credits charged |
 |---|---|---|---|
@@ -155,7 +192,7 @@ More rows still hurt TabPFN-4: +0.0122 Brier (95% CI 0.0112 to 0.0133, by statio
 - *The 10M run and the TabPFN-3.5 1M run overlapped, so their charges can't be separated. Together they cost 8.42M credits, against estimates of 6.48M. Run alone, the second 10M seed (6 Dec) was charged exactly its 3.24M estimate, and each current-winter 10M run 2.15M. One current-winter run was lost to a machine restart after 2.15M was charged. The TabPFN-3.5 timings were also taken while another job was running.
 - We can't tell whether the API subsamples very large contexts, so we describe the 10M runs as "10M rows submitted". Predict time does grow with context size.
 
-## Honest caveats
+### Honest caveats
 
 - **Seeds:** there are two seeds at 10M and three at 1M. TabPFN-4 10M seed 1 and 1M seed 2 were added on 6 Dec after Prior Labs raised the quota (deviation D7), and are reported whatever they showed. At 100k the three seeds range over 0.0022, far smaller than the 0.011 gap.
 - **Test winter:** before pre-registration, the free baselines (not TabPFN) were scored once on the test winter during debugging. This is disclosed in the pre-registration.

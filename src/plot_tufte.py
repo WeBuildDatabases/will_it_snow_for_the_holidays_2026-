@@ -25,7 +25,7 @@ plt.rcParams.update({
     "savefig.dpi": 200, "figure.dpi": 100,
 })
 COLS = [100_000, 1_000_000, 10_000_000]
-HEAD = ["100k rows", "1M rows", "10M rows"]
+HEAD = ["100k examples", "1M examples", "10M examples"]
 f3 = lambda v: f"{v:.4f}".lstrip("0")
 
 
@@ -76,17 +76,17 @@ def fig_scaling(s, phone=False):
     for i, h in enumerate(HEAD):
         ax.text(i, 0.1145, h, ha="center", va="bottom", fontsize=10, color="#333")
     t4 = s[s.model == "tabpfn4"].groupby("n_train").brier.mean()
-    ax.annotate(f"+{t4[10_000_000] - t4[100_000]:.3f} from 100k to 10M\n(worse; lower is better)",
+    ax.annotate("More examples, more error\n(lower is better)",
                 xy=(1.5, (t4[1_000_000] + t4[10_000_000]) / 2), xytext=(0.15 if phone else 0.55, 0.1115),
                 fontsize=9, color=ACC, style="italic", ha="left",
                 arrowprops=dict(arrowstyle="-", lw=0.5, color=ACC))
     ax.text(1.08, 0.1035, "TabPFN-3.5\nstops at 1M", fontsize=8.5, color=MID, style="italic", va="top")
     n10 = ((s.model == "tabpfn4") & (s.n_train == 10_000_000)).sum()
     if n10 == 1:
-        ax.text(2, 0.1094, "1 seed", fontsize=8, color=ACC, ha="center", va="top")
-    note = ("Brier score on the 2024-25 winter. Dots are seeds;\nlines join their means. Off scale: climatology .1230,\npersistence .1473."
-            if phone else "Brier score on the 2024-25 winter. Dots are seeds; lines join their means.\n"
-            "Off scale: climatology .1230, persistence .1473.")
+        ax.text(2, 0.1094, "1 run", fontsize=8, color=ACC, ha="center", va="top")
+    note = ("Error score (Brier) on the 2024-25 winter. Each dot is\none run; lines join their averages. Off the chart: guessing\nthe usual snow rate .1230, last week's snow .1473."
+            if phone else "Error score (Brier) on the 2024-25 winter. Each dot is one run; lines join their averages.\n"
+            "Off the chart: guessing the usual snow rate .1230, guessing last week's snow .1473.")
     ax.text(-0.3, 0.0906 if not phone else 0.0884, note, fontsize=8, color="#666", va="bottom")
     if phone:
         ax.set_ylim(0.0880, 0.1145); ax.set_xlim(-0.45, 3.1)
@@ -119,7 +119,7 @@ def fig_terciles(sl, phone=False):
                 color=ACC, fontsize=8.5, style="italic", ha="center")
         ax.text(0, lo - pad * 0.9, "100k", ha="center", fontsize=7.5, color="#777")
         ax.text(2, lo - pad * 0.9, "10M", ha="center", fontsize=7.5, color="#777")
-    fig.text(0.01, 0.02, "Each panel spans the same Brier range (.034),\nso slopes compare across panels." if phone else "Each panel spans the same Brier range (.034), so slopes compare across panels.",
+    fig.text(0.01, 0.02, "Error score (lower is better). Every panel uses the\nsame scale, so slopes compare across panels." if phone else "Error score (lower is better). Every panel uses the same scale, so slopes compare across panels.",
              fontsize=7.5, color="#777")
     y0 = axes[0].get_ylim()[0]
     axes[0].text(1, y0 + span * 0.30, "TabPFN-4", color=ACC, fontsize=9, ha="center")
