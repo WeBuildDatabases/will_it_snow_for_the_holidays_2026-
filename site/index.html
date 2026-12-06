@@ -59,6 +59,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 .limit{margin-top:14px;padding:16px 18px;border-left:3px solid var(--red)}.limit h3{font:600 17px/1.25 "Inter Tight",sans-serif;margin:0 0 6px}.limit p{margin:0;max-width:80ch}
 .vs td{white-space:normal!important;vertical-align:top;text-align:left!important;font-variant-numeric:normal;min-width:9em}.vs td:first-child{color:var(--mute);min-width:7em}.vs th{text-align:left}
 @media(max-width:600px){.vs thead{display:none}.vs tr{display:block;padding:8px 0;border-bottom:1px solid var(--rule)}.vs td{display:block;border:0;padding:2px 0}.vs td:first-child{font-weight:600;color:var(--ink)}.vs td[data-l]::before{content:attr(data-l) ": ";font-weight:600;color:var(--mute)}}
+#scorecard{--s0:light-dark(#f3f6f4,#16241f);--s1:light-dark(#d7e6de,#1f3a30);--s2:light-dark(#a9cbb9,#2c5546);--s3:light-dark(#6fa58a,#3f7a62);--s4:light-dark(#2f6d55,#62a887)}.sckey{color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:6px 0 12px}.sckey>span{display:inline-flex;align-items:center;gap:6px}.ramp{display:inline-flex}.ramp i{width:13px;height:13px;display:inline-block}.scboard{border-top:1px solid var(--rule)}.scrow{display:grid;grid-template-columns:220px minmax(0,1fr) 80px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}.scname{font-size:14.5px;line-height:1.25}.scname small{display:block;color:var(--mute);font-size:12.5px}.scstrip{overflow-x:auto}.sccells{display:grid;grid-auto-flow:column;grid-auto-columns:28px;gap:3px;padding:2px 0 6px}.sccell{width:28px;height:28px;border-radius:3px;position:relative;display:grid;place-items:center;font-size:12px}.sccell svg{width:16px;height:16px}.sccell.wrong::after{content:"";position:absolute;left:3px;right:3px;bottom:-5px;height:2.5px;background:var(--red);border-radius:2px}.sccell.pend{outline:1.5px dashed var(--mute);outline-offset:-2px}.scscore{text-align:right;font-size:13.5px;font-variant-numeric:tabular-nums}.scaxis{font-size:12px;color:var(--mute)}.scmore{margin-top:10px;font:15px Inter,sans-serif;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px;cursor:pointer}#scq{font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:min(100%,260px)}@media(max-width:700px){.scrow{grid-template-columns:minmax(0,1fr) 64px;row-gap:3px}.scrow .scname{grid-column:1/-1}.sccells{grid-auto-columns:22px}.sccell{width:22px;height:22px}.sccell svg{width:13px;height:13px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
@@ -94,6 +95,24 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
       <li><strong>This is a history-based preview, not a forecast.</strong> The real forecast comes on 21 Dec.</li>
     </ul>
   </div>
+</div></section>
+
+
+<section class="band" id="scorecard"><div class="wrap">
+  <h2>Daily forecasts: did they come true?</h2>
+  <p style="max-width:72ch">Each morning we pull NOAA's newest station reports (they arrive a day or two late) and TabPFN-4 gives every reporting station a chance of at least 1 inch of snow on the ground 7 days later. It uses the last 3 weeks of this winter plus 100k rows of past winters. When the day comes, the station's own report shows whether it was right. Guesses are saved as issued and never changed.</p>
+  <div class="controls"><input id="scq" type="search" placeholder="Find a station" aria-label="Find a station"><span class="small" id="scnote" style="color:var(--mute)"></span></div>
+  <p id="sctally" style="max-width:75ch"></p>
+  <div class="sckey small">
+    <span><span class="ramp"><i style="background:var(--s0)"></i><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i></span>guessed chance of snow</span>
+    <span><svg width="14" height="14" viewBox="-8 -8 16 16"><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="0" y1="-6.5" x2="0" y2="6.5"/><line x1="0" y1="-6.5" x2="0" y2="6.5" transform="rotate(60)"/><line x1="0" y1="-6.5" x2="0" y2="6.5" transform="rotate(120)"/></g></svg>snow on the ground</span>
+    <span><svg width="14" height="14" viewBox="-8 -8 16 16"><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="-4.5" y1="-4.5" x2="4.5" y2="4.5"/><line x1="4.5" y1="-4.5" x2="-4.5" y2="4.5"/></g></svg>no snow</span>
+    <span><span style="display:inline-block;width:14px;height:2.5px;background:var(--red)"></span>wrong (50% or more counts as a "snow" call)</span>
+    <span><span style="display:inline-block;width:12px;height:12px;outline:1.5px dashed var(--mute);outline-offset:-2px"></span>waiting for the day</span>
+    <span>· no report</span>
+  </div>
+  <div id="scboard" class="scboard"></div>
+  <button id="scmore" class="scmore" hidden>Show 10 more</button>
 </div></section>
 
 <section class="band"><div class="wrap grid">
@@ -139,6 +158,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
     <h3 style="font:600 17px/1.25 'Inter Tight',sans-serif;margin:0 0 8px">TabPFN-4 against the usual approach, LightGBM</h3>
     <div class="scroll"><table class="mini vs"><thead><tr><th></th><th>LightGBM</th><th>TabPFN-4</th></tr></thead><tbody>
       <tr><td>What it is</td><td data-l="LightGBM">A long-established standard for tables of data, and the usual benchmark</td><td data-l="TabPFN-4">A <strong>PFN, or Prior-data Fitted Network</strong>: a neural network pre-trained on huge numbers of made-up practice tables, so it already knows how to learn from a new one</td></tr>
+      <tr><td>Method</td><td data-l="LightGBM"><strong>Gradient boosting</strong> (gradient-boosted decision trees): trees are added one at a time, each trained to correct the errors the earlier trees still make</td><td data-l="TabPFN-4">A <strong>transformer</strong>, the same family of neural network as large language models. Like earlier TabPFN versions, it uses <strong>attention</strong>: each question row is compared with the example rows, and the most similar, relevant examples weigh most in its answer</td></tr>
       <tr><td>How it uses our data</td><td data-l="LightGBM">Trained from scratch: it builds hundreds of small yes/no decision trees ("snow depth over 3 inches? below freezing?"), each fixing the mistakes of the ones before</td><td data-l="TabPFN-4"><strong>In-context learning</strong>: no training. It reads the example rows right alongside the questions in one pass, like glancing at a table of past cases before making a call. Nothing is kept afterwards</td></tr>
       <tr><td>What stops it overfitting</td><td data-l="LightGBM">Early stopping: it checks itself on a held-out winter and stops adding trees when that stops improving</td><td data-l="TabPFN-4">Nothing it can tune on our data, which is why more rows from past winters could pull it toward their quirks</td></tr>
       <tr><td>Result here</td><td data-l="LightGBM">0.095, flat from 100k to 15M rows</td><td data-l="TabPFN-4">0.100 at 100k, 0.112 at 10M</td></tr>
@@ -299,4 +319,45 @@ fetch("map_2026.json").then(r=>r.json()).then(d=>{S=d.stations;
   const h=location.hash.slice(1).toUpperCase();setReg(REG[h]?h:"")}).catch(()=>{document.getElementById("mapnote").textContent="Map data failed to load."});
 }
 </script>
+<script>{
+const board=document.getElementById("scboard"),q=document.getElementById("scq"),more=document.getElementById("scmore"),reg=document.getElementById("reg");
+let SC=null,shown=10;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
+const flake=c=>`<svg viewBox="-8 -8 16 16" aria-hidden="true"><g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><line x1="0" y1="-6.5" x2="0" y2="6.5"/><line x1="0" y1="-6.5" x2="0" y2="6.5" transform="rotate(60)"/><line x1="0" y1="-6.5" x2="0" y2="6.5" transform="rotate(120)"/></g></svg>`;
+const ex=c=>`<svg viewBox="-8 -8 16 16" aria-hidden="true"><g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><line x1="-4.5" y1="-4.5" x2="4.5" y2="4.5"/><line x1="4.5" y1="-4.5" x2="-4.5" y2="4.5"/></g></svg>`;
+const shade=p=>`var(--s${Math.min(4,Math.floor(p*5))})`;
+function stats(list){let n=0,h=0,b=0,cb=0,nc=0;for(const s of list)for(const[t,p,y]of s.f){if(y==null)continue;n++;h+=((p>=.5)===(y===1));b+=(p-y)**2;if(s.c!=null){cb+=(s.c-y)**2;nc++}}return{n,h,b:n?b/n:0,cb:nc?cb/nc:null}}
+function render(){
+  if(!SC)return;
+  const all=Object.entries(SC.stations).map(([id,s])=>({id,...s}));
+  const dates=[...new Set(all.flatMap(s=>s.f.map(x=>x[0])))].sort();
+  const r=reg?reg.value:"",term=q.value.trim().toLowerCase();
+  let list=all.filter(s=>(!r||s.r===r)&&(!term||s.n.toLowerCase().includes(term)||s.id.toLowerCase().includes(term)));
+  const last=s=>s.f[s.f.length-1][1];
+  list.sort((a,b)=>last(b)-last(a)||a.n.localeCompare(b.n));
+  const t=stats(list);
+  const where=r?(document.querySelector(`#reg option[value="${r}"]`)?.textContent||r):"US and Canada";
+  document.getElementById("sctally").innerHTML=t.n?`${esc(where)}: ${t.n.toLocaleString()} forecasts scored so far, <b>${t.h.toLocaleString()} right (${Math.round(100*t.h/t.n)}%)</b>. Brier score <b>${t.b.toFixed(3)}</b>`+(t.cb!=null?`, against ${t.cb.toFixed(3)} for each station's usual snow rate.`:".")+(t.n<200?" Too early to judge.":""):`${esc(where)}: ${list.length.toLocaleString()} stations forecast so far. The first outcomes arrive once NOAA posts the reports for ${fmt(dates[0])}.`;
+  document.getElementById("scnote").textContent=`Data through ${fmt(SC.data_through)}. Updated ${SC.updated.slice(0,10)}.`;
+  const view=list.slice(0,shown);
+  const axis=`<div class="scrow scaxis" style="border:0"><div></div><div class="scstrip"><div class="sccells">${dates.map(d=>`<span style="width:28px;text-align:left;white-space:nowrap;overflow:visible">${d.slice(8)===dates[0].slice(8)||d.endsWith("-01")||d.endsWith("-15")?fmt(d):""}</span>`).join("")}</div></div><div class="scscore">right · Brier<br>or latest guess</div></div>`;
+  board.innerHTML=view.map(s=>{const by=Object.fromEntries(s.f.map(x=>[x[0],x]));const st=stats([s]);
+    const cells=dates.map(d=>{const x=by[d];if(!x)return`<div class="sccell"></div>`;const[,p,y]=x;const due=d<=SC.data_through;
+      if(due&&y==null)return`<div class="sccell" style="background:${shade(p)}" title="${fmt(d)}: guessed ${Math.round(p*100)}%, no report">·</div>`;
+      const wrong=y!=null&&((p>=.5)!==(y===1));const col=wrong?"var(--red)":(p>=.6?"#fff":"currentColor");
+      const lab=`${fmt(d)}: guessed ${Math.round(p*100)}%`+(y==null?", waiting":y?", snow":", no snow")+(wrong?", wrong":"");
+      return`<div class="sccell${y==null?" pend":""}${wrong?" wrong":""}" style="background:${shade(p)}" title="${lab}" aria-label="${lab}">${y==null?"":y?flake(col):ex(col)}</div>`}).join("");
+    return`<div class="scrow"><div class="scname">${esc(s.n)}<small>${esc(s.r)}${s.e!=null?" · "+s.e+" m":""}${s.c!=null?" · usual "+Math.round(s.c*100)+"%":""}</small></div><div class="scstrip"><div class="sccells">${cells}</div></div><div class="scscore">${st.n?`<b>${st.h}/${st.n}</b><br>${st.b.toFixed(2)}`:`<span class="small" style="color:var(--mute)">${fmt(s.f[s.f.length-1][0])}</span><br><b>${Math.round(s.f[s.f.length-1][1]*100)}%</b>`}</div></div>`}).join("")+(view.length?axis:`<p class="small">No station matches.</p>`);
+  more.hidden=list.length<=shown;
+  const strips=[...board.querySelectorAll(".scstrip")];for(const s of strips)s.scrollLeft=s.scrollWidth;
+  strips.forEach(s=>s.addEventListener("scroll",()=>{for(const o of strips)if(o!==s)o.scrollLeft=s.scrollLeft},{passive:true}));
+}
+q.addEventListener("input",()=>{shown=10;render()});
+more.addEventListener("click",()=>{shown+=10;render()});
+reg&&reg.addEventListener("change",()=>{shown=10;render()});
+window.addEventListener("hashchange",()=>setTimeout(render,0));
+let lastReg=null;setInterval(()=>{if(reg&&reg.value!==lastReg){lastReg=reg.value;shown=10;render()}},400);
+fetch("scorecard.json").then(r=>r.json()).then(d=>{SC=d;render()}).catch(()=>{document.getElementById("sctally").textContent="Scorecard data failed to load."});
+}</script>
 </body></html>

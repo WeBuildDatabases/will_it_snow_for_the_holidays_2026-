@@ -38,6 +38,7 @@ We average over about 200,000 test forecasts. Always saying 50% scores 0.25. The
 | | LightGBM | TabPFN-4 |
 |---|---|---|
 | What it is | A long-established standard for tables of data, and the usual benchmark | A PFN, or Prior-data Fitted Network: a neural network pre-trained on huge numbers of made-up practice tables, so it already knows how to learn from a new one |
+| Method | Gradient boosting (gradient-boosted decision trees): trees are added one at a time, each trained to correct the errors the earlier trees still make | A transformer, the same family of neural network as large language models. Like earlier TabPFN versions, it uses attention: each question row is compared with the example rows, and the most relevant examples weigh most in its answer |
 | How it uses our data | Trained from scratch: hundreds of small yes/no decision trees, each fixing the mistakes of the ones before | In-context learning: no training. It reads the example rows alongside the questions in one pass, and keeps nothing afterwards |
 | What stops it overfitting | Early stopping on a held-out winter | Nothing it can tune on our data |
 | Result here | 0.095, flat from 100k to 15M rows | 0.100 at 100k, 0.112 at 10M |
