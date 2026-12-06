@@ -67,10 +67,12 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 @media(max-width:600px){#scnote{flex-basis:100%}.explain .card p{margin:.4em 0}}
 .howfig{margin:6px 0 18px;background:#fff;border-radius:10px;padding:18px 20px;color:#222}.howfig h3{font:600 20px/1.25 "Inter Tight",sans-serif;margin:0 0 4px;color:#111}.howfig .sub{margin:0 0 10px;color:#555;max-width:80ch}.howfig img{width:100%;height:auto;display:block}.howfig figcaption{margin-top:10px;color:#555;font-size:14.5px;max-width:85ch}@media(max-width:600px){.howfig{padding:14px 12px}}
 .clarify{border-left:3px solid var(--rule);padding:4px 0 4px 14px;margin:14px 0}
+.kicker{font-size:clamp(19px,2.2vw,24px);line-height:1.35;margin:-.1em 0 .9em;color:inherit;opacity:.92;max-width:40ch}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
-  <h1>Will it snow where you are on Christmas?</h1>
+  <h1>Predicting the weather has always been hard.</h1>
+  <p class="kicker">We tried anyway, to see if you’ll have a snowy Christmas Day.</p>
   <p class="lede"><strong>Contest finding:</strong> giving TabPFN-4 more past examples to learn from (10 million instead of 100,000) made its snow forecasts worse, not better. <a href="#finding">Jump to the results</a>.</p>
   <p class="lede"><span class="pill">Preview until 21 Dec</span> A map of white-Christmas odds at 13,456 US and Canadian weather stations. On 21 Dec it will be replaced by a TabPFN-4 forecast using data through 18 Dec. This preview is built from past records only.</p>
   <figure class="herovid"><video controls muted loop playsinline preload="metadata" poster="video_poster.jpg" width="960" height="540" aria-label="15-second animation of historical white-Christmas odds across the US and Canada"><source src="white_christmas_web.mp4" type="video/mp4">Your browser can't play this video.</video>
