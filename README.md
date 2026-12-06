@@ -16,13 +16,24 @@ whether training TabPFN-4 on 10M station-days beats training it on 100k.
 - **Red ring:** the station's most recent report (25 Nov to 3 Dec) showed at least 1 inch of snow.
 - **This is a preview based on past winters, not a forecast.** On 21 Dec it will be replaced by a TabPFN-4 forecast using data through 18 Dec.
 
-## Headline (test winter 2024-25, pre-registered)
+## How it works, in plain terms
 
-> **What is a Brier score?** Each day the model gives a chance of snow on the ground,
-> such as 90%. Afterwards we check what happened: 1 if there was snow, 0 if there
-> wasn't. The Brier score is the average of (chance − outcome)². 0 is perfect, and
-> lower is better. Saying 90% when it did snow costs 0.01; saying 90% when it didn't
-> costs 0.81. Always saying 50% scores 0.25.
+**What we predict.** For every weather station and every day, the model gives a chance that there will be at least 1 inch (25 mm) of snow on the ground 7 days later, such as 70%. It only sees what the station measured up to that day (snow depth, recent snowfall, rain, temperatures), plus where the station is and its usual snow rate for the time of year. A week later the station's own report gives the answer.
+
+**How a forecast is scored.** The Brier score grades each forecast once the answer is known: the square of the gap between the chance given and what happened (1 for snow, 0 for none). Lower is better, and 0 is perfect.
+
+| Forecast | Penalty |
+|---|---|
+| Says 90%, snow | (0.9 − 1)² = 0.01 |
+| Says 40%, no snow | (0.4 − 0)² = 0.16 |
+| Says 70%, no snow | (0.7 − 0)² = 0.49 |
+| **Average** | **0.22** |
+
+We average over about 200,000 test forecasts. Always saying 50% scores 0.25. The station's usual snow rate alone scores 0.123. TabPFN-4 scores 0.100 with 100k rows, removing about 19% of that error, but 0.112 with 10M rows, removing about 9%.
+
+**How TabPFN-4 forecasts.** Most models, like LightGBM, are trained on your data: they study it over and over and build their own rules. TabPFN-4 skips that step. Like earlier TabPFN versions ([Hollmann et al., Nature 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/)), it was pre-trained once by its makers on huge numbers of computer-generated tables, so it already knows how to learn from a table. To forecast, we send it two things at once: example rows (past days with what happened a week later; these are the 100k, 1M or 10M training rows) and question rows (new days with no answer yet). It reads both together in one pass ([Prior Labs describes up to 10M rows of context in a single forward pass](https://www.marktechpost.com/2026/12/02/prior-labs-tabpfn-4-tabular-foundation-model-10-million-rows/)) and returns a chance of snow for each question. Nothing about our data is trained into it. Our reading of why more examples hurt: with 10M rows from 19 past winters, it leans on lookalike days from particular winters whose quirks don't repeat.
+
+## Headline (test winter 2024-25, pre-registered)
 
 **On a new winter, more past-winter rows made TabPFN-4 worse, not better.**
 
@@ -41,7 +52,7 @@ All values are Brier scores (lower is better) on a fixed sample of 200k test row
 - **Held-out stations:** the 729 stations never seen in training show the same pattern (0.1120 at 10M).
 - **LightGBM** is flat across sizes. A 0.0003 gain at 10M is within noise when resampling by region.
 
-![Brier vs training rows](results/fig_scaling.png)
+![Brier vs training rows](results/tufte_scaling.png)
 
 ## TabPFN-3.5 vs TabPFN-4: what the 10× buys here
 
@@ -59,14 +70,13 @@ about 1M. On the same data and the same nested samples:
 - TabPFN-4 is the only one that reaches 10M, and on this task 10M didn't help.
 - Both versions lose accuracy with more past-winter rows in the same way.
 
-![TabPFN-3.5 vs TabPFN-4](results/fig_v35_vs_v4.png)
 
 ### Where it gets worse
 
 The loss is broad. It is largest at stations with a medium snow frequency, where the
 answer is least obvious, and smallest at stations where snow is rare.
 
-![Change vs 100k by station snow frequency](results/fig_terciles.png)
+![Brier at 100k, 1M and 10M by station snow frequency](results/tufte_terciles.png)
 
 ### Why (diagnosed on the validation winter, before scoring test)
 
@@ -92,7 +102,7 @@ is better and higher resolution is better.
 At 10M it under-forecasts snow in the low-probability bins and over-forecasts it in
 the high ones.
 
-![Reliability](results/fig_reliability.png)
+![Reliability](results/tufte_reliability.png)
 
 See [PREREGISTRATION.md](PREREGISTRATION.md), section D1.
 

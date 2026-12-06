@@ -11,9 +11,9 @@ Narration runs at about 150 words a minute, for about 430 words in total. Lines 
 > "Will there be snow on the ground for Christmas? It depends on very local things: a mountain, a lake, a cold valley. TabPFN-4 can learn from ten million rows at once, ten times more than TabPFN-3.5. So we asked: if the model can see every weather station in the US and Canada, across nineteen winters, does it forecast snow better?"
 
 ### 0:20–0:50 · Data and setup
-**On screen:** the pipeline as text boxes: NOAA GHCN-Daily → DuckDB → 16M station-days → TabPFN-4 API. Then the Setup section of the results page.
+**On screen:** the pipeline as text boxes: NOAA GHCN-Daily → DuckDB → 16M station-days → TabPFN-4 API. Then the "How TabPFN-4 forecasts" card on the results page.
 
-> "The data is NOAA's daily station records, public and free. DuckDB turns 68 million readings into 16 million station-days. The question for each one: will there be at least an inch of snow on the ground a week from now? We train on 2004 to 2023 and test on the 2024-25 winter, which no model sees. Ten percent of stations are held out completely. We compare 100 thousand, 1 million and 10 million training rows, all on the hosted API, timing fit and predict separately."
+> "The data is NOAA's daily station records, public and free. DuckDB turns 68 million readings into 16 million station-days. The question for each one: will there be at least an inch of snow on the ground a week from now? We train on 2004 to 2023 and test on the 2024-25 winter, which no model sees. Ten percent of stations are held out completely. TabPFN-4 works differently from most models: it isn't trained on our data. It was pre-trained on huge numbers of computer-generated tables, so we just hand it example rows, past days with their answers, and question rows, new days without, and it reads both in one pass. We hand it 100 thousand, 1 million or 10 million examples."
 
 ### 0:50–1:15 · Keeping ourselves honest
 **On screen:** `tests/test_no_leakage.py` passing; the PREREGISTRATION.md commit hash; the Deviations heading.
@@ -21,9 +21,9 @@ Narration runs at about 150 words a minute, for about 430 words in total. Lines 
 > "Along the way we caught two problems. One feature quietly included each row's own answer, and some stations skip reporting zero snow. We fixed both, added tests that check no feature looks past the forecast cutoff, and committed our metrics and decision rules before touching the test winter. Every change after that is listed in the repo."
 
 ### 1:15–1:55 · The result
-**On screen:** the scaling chart. Highlight the TabPFN-4 line rising. Then the Brier box, then the snow-frequency bar chart.
+**On screen:** the "How a forecast is scored" card with its three-row example. Then the slopegraph, highlighting the red TabPFN-4 line rising, then the four station-group panels.
 
-> "Here's the result. We score with the Brier score, where zero is perfect and lower is better. At 100 thousand rows TabPFN-4 scores 0.100. At a million, 0.107. At ten million, 0.112. More rows made it worse, and the confidence interval is nowhere near zero. LightGBM stays flat. Why? Extra rows from past winters let the model learn patterns that belong to those winters, and it becomes over-confident on a new one. The loss is biggest at stations where snow is a toss-up."
+> "Here's the result. Each forecast is a chance of snow, graded once we know the answer: say 90% and it snows, the penalty is 0.01; say 70% and it doesn't, 0.49. Average that over 200 thousand forecasts and you get the Brier score. Lower is better. At 100 thousand rows TabPFN-4 scores 0.100. At a million, 0.107. At ten million, 0.112. More rows made it worse, and the confidence interval is nowhere near zero. LightGBM stays flat. Our reading: with ten million examples from nineteen past winters, it leans on lookalike days from particular winters, and those quirks don't repeat. The loss is biggest at stations where snow is a toss-up."
 
 ### 1:55–2:20 · TabPFN-3.5 vs 4
 **On screen:** the 3.5 vs 4 chart with its dotted "3.5 limit" line, then the cost table.

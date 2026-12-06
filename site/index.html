@@ -55,6 +55,7 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 @media(max-width:820px){.mapgrid{grid-template-columns:minmax(0,1fr)}#mapfig{height:320px}}
 @media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}.tiles div{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:baseline;gap:10px;padding:6px 10px}.tiles b{font-size:22px}}
 .figpair{display:grid;gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.figpair{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.stack td::before{font-weight:400}}
+.explain{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));margin-top:10px}.explain .card{padding:16px 18px}.explain h3{font:600 17px/1.25 "Inter Tight",sans-serif;margin:0 0 8px}.explain p{margin:.5em 0}.mini{width:100%;font-size:14px;margin:6px 0}.mini td{padding:3px 6px;border-bottom:1px solid var(--rule)}.mini td:nth-child(2),.mini td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <section class="band hero"><div class="wrap">
@@ -107,10 +108,29 @@ select:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
 </div></section>
 
 <section class="band" style="padding-top:28px;padding-bottom:0"><div class="wrap">
-  <div class="card" style="padding:16px 20px">
-    <h2 style="font-size:20px">What is a Brier score?</h2>
-    <p>Each day, the model gives a chance of snow on the ground, such as 90%. Afterwards we check what happened: 1 if there was snow, 0 if there wasn't. The Brier score is the average of (chance − outcome)², over every station and day. <strong>0 is perfect, and lower is better.</strong></p>
-    <p>For example, saying 90% when it did snow costs (0.9 − 1)² = <strong>0.01</strong>. Saying 90% when it didn't costs (0.9 − 0)² = <strong>0.81</strong>. A confident wrong forecast is punished hard. Always saying 50% would score 0.25. Here, the best model scores about 0.095.</p>
+  <h2 id="how">How it works, in plain terms</h2>
+  <div class="explain">
+    <div class="card">
+      <h3>What we predict</h3>
+      <p>For every weather station and every day, the model gives a chance that there will be <strong>at least 1 inch (25 mm) of snow on the ground 7 days later</strong>, such as 70%. It only sees what the station measured up to that day: snow depth, recent snowfall, rain and temperatures, plus where the station is and its usual snow rate for the time of year. A week later the station's own report says whether there was snow.</p>
+    </div>
+    <div class="card">
+      <h3>How a forecast is scored</h3>
+      <p>The <strong>Brier score</strong> grades each forecast once the answer is known: the square of the gap between the chance given and what happened (1 for snow, 0 for none). Lower is better; 0 is perfect.</p>
+      <table class="mini"><tbody>
+        <tr><td>Says 90%, snow</td><td>(0.9 − 1)²</td><td>0.01</td></tr>
+        <tr><td>Says 40%, no snow</td><td>(0.4 − 0)²</td><td>0.16</td></tr>
+        <tr><td>Says 70%, no snow</td><td>(0.7 − 0)²</td><td>0.49</td></tr>
+        <tr><td><strong>Average</strong></td><td></td><td><strong>0.22</strong></td></tr>
+      </tbody></table>
+      <p>We average this over about 200,000 forecasts. A confident wrong forecast costs most, and always saying 50% scores 0.25. The station's usual snow rate alone scores 0.123. TabPFN-4 scores 0.100 with 100k rows, removing about 19% of that error, but 0.112 with 10M, removing about 9%.</p>
+    </div>
+    <div class="card">
+      <h3>How TabPFN-4 forecasts</h3>
+      <p>Most models, like LightGBM, are trained on your data: they study it over and over and build their own rules. TabPFN-4 skips that step. Like earlier TabPFN versions, its makers pre-trained it once on huge numbers of computer-generated tables, so it already knows how to learn from a table.</p>
+      <p>To forecast, we send it two things at once: <strong>example rows</strong> (past days with what happened a week later; these are the 100k or 10M rows) and <strong>question rows</strong> (new days with no answer yet). It reads both together, in one pass, and returns a chance of snow for each question. Nothing about our data is trained into it; the examples are its working memory.</p>
+      <p>Our reading of why more examples hurt: with 10M rows from 19 past winters, it leans on lookalike days from particular winters whose quirks don't repeat.</p>
+    </div>
   </div>
 </div></section>
 
