@@ -41,7 +41,12 @@ from run_experiments import FEATURES  # noqa: E402
 OUT = Path("results/scorecard")
 CTX_DAYS = 21
 N_HIST = 100_000
-MIN_STATIONS = 2000  # an issue date needs at least this many SNWD reports (NOAA posts with a 1-2 day lag)
+# NOAA posts each day's reports over about three days: on the first refresh a day holds roughly 40%
+# of its stations, the next day about 85%. A day is used as an issue date only once it is nearly
+# full, because each date is forecast once and stations that post later would never get a forecast.
+MIN_STATIONS = 2000  # floor: never use a day with fewer SNWD reports than this
+MIN_SHARE = 0.8      # and it needs this share of the usual daily count
+BASE_DAYS = 14       # usual count = median over this many days before it
 
 
 def daily_table(con, cfg, start: dt.date):
@@ -156,12 +161,19 @@ def eligible(con, cfg, winter_start: dt.date, upto: dt.date):
     """)
 
 
-def latest_issue_date(con) -> dt.date:
-    rows = con.sql("SELECT dt, count(snwd) n FROM daily GROUP BY dt ORDER BY dt DESC LIMIT 10").fetchall()
-    for d_, n in rows:
-        if n >= MIN_STATIONS:
+def pick_issue_date(counts):
+    """Newest fully posted day. counts: (date, SNWD reports) pairs, newest first."""
+    for i, (d_, n) in enumerate(counts):
+        earlier = sorted(c for _, c in counts[i + 1:i + 1 + BASE_DAYS])
+        usual = earlier[len(earlier) // 2] if earlier else 0
+        if n >= max(MIN_STATIONS, MIN_SHARE * usual):
             return d_
-    return rows[-1][0]
+    return counts[-1][0]
+
+
+def latest_issue_date(con) -> dt.date:
+    rows = con.sql(f"SELECT dt, count(snwd) n FROM daily GROUP BY dt ORDER BY dt DESC LIMIT {10 + BASE_DAYS}").fetchall()
+    return pick_issue_date(rows)
 
 
 def history(cfg) -> pd.DataFrame:
