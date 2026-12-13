@@ -4,7 +4,7 @@ The daily scorecard run commits the newest page and data to site/ on the `result
 GitHub Pages serves main's docs/ folder, so this script copies that site/ into docs/ and makes two
 changes to index.html:
   - the masthead links point at the four public contest pages (not the private claude.ai copies),
-    and the footer links this repository;
+    the footer links this repository, and the tab title matches the other contest pages;
   - the page's data files (scorecard.json, map_2026.json, borders.json) are fetched live from
     site/ on `results-draft`, so the public page shows each day's forecasts without a rebuild.
     The copies in docs/ are a fallback if that fetch fails.
@@ -52,6 +52,8 @@ def main():
     html, n = re.subn(r'<nav class="links"[^>]*>.*?</nav>', nav("White Christmas"), html, count=1, flags=re.S)
     assert n == 1, "masthead links not found"
     assert FOOTER in html, "footer not found"
+    html, n = re.subn(r"<title>[^<]*</title>", "<title>White Christmas | Winter Almanac</title>", html, count=1)
+    assert n == 1, "title not found"
     html = html.replace(FOOTER, FOOTER + f' &nbsp; / &nbsp; <a href="https://github.com/{REPO}" style="color:inherit">Code and data on GitHub</a>', 1)
     head = html.lower().find("<head>")
     i = head + len("<head>") if head >= 0 else 0
