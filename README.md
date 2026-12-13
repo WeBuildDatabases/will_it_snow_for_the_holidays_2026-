@@ -1,6 +1,7 @@
 # Will It Be a White Christmas? Does more data help TabPFN-4?
 
 Entry for Prior Labs' Advent of TabPFN-4, Door 01 ("Go Big with TabPFN-4").
+**Results page:** https://webuilddatabases.github.io/will_it_snow_for_the_holidays_2026-/
 **Draft. The 2026 map is still to come (Dec 21).**
 
 Will there be at least an inch (25 mm) of snow on the ground a week from now? We
@@ -269,6 +270,11 @@ python src/daily_forecast.py --refresh    # fetch the newest NOAA data, forecast
 This writes `results/scorecard/scorecard.json`. The page reads its own copy,
 `site/scorecard.json`, so copy the new file there (`cp results/scorecard/scorecard.json site/`)
 to see the latest forecasts. To view the page locally, run `python -m http.server -d site` and open http://localhost:8000.
+
+**The public results page** (`docs/`, served by GitHub Pages) is a copy of `site/` from the
+`results-draft` branch, where the daily run commits, built by `python src/build_public_page.py`.
+It loads `scorecard.json`, `map_2026.json` and `borders.json` live from that branch, so it shows
+each day's forecasts without a rebuild; the copies in `docs/` are a fallback.
 
 - **Pre-registration:** commit `707e699`, with deviations in `34048e2`. Both were committed before any TabPFN model was scored on test.
 - **Data:** NOAA GHCN-Daily on AWS Open Data (public domain). Menne et al. (2012), doi:10.1175/JTECH-D-11-00103.1.
