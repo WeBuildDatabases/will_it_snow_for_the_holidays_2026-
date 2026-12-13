@@ -258,7 +258,8 @@ python src/daily_forecast.py --estimate   # how many credits today's run will co
 python src/daily_forecast.py --refresh    # fetch the newest NOAA data, forecast, score
 ```
 
-This writes `results/scorecard/scorecard.json`, which `site/index.html` reads. To view the
+This writes `results/scorecard/scorecard.json`, which `site/index.html` reads. The page has three tabs
+(Snow map, Daily scorecard, Research notes) and loads its cover picture from `site/winter.webp`. To view the
 page locally, run `python -m http.server -d site` and open http://localhost:8000.
 
 - **Pre-registration:** commit `707e699`, with deviations in `34048e2`. Both were committed before any TabPFN model was scored on test.
