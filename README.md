@@ -1,8 +1,8 @@
 # Will It Be a White Christmas? Does more data help TabPFN-4?
 
 Entry for Prior Labs' Advent of TabPFN-4, Door 01 ("Go Big with TabPFN-4").
-**Results page:** https://webuilddatabases.github.io/will_it_snow_for_the_holidays_2026-/
-**Draft. The 2026 map is still to come (Dec 21).**
+
+**[Results page](https://webuilddatabases.github.io/will_it_snow_for_the_holidays_2026-/)** · [15-second snow map video](docs/white_christmas_web.mp4) · The Christmas 2026 forecast map goes up on Dec 21; until then the map shows historical odds.
 
 Will there be at least an inch (25 mm) of snow on the ground a week from now? We
 predicted this for every US and Canadian weather station, using NOAA's daily station
