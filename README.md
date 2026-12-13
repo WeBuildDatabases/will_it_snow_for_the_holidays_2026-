@@ -86,6 +86,10 @@ from past winters. When the day comes, the station's own report shows whether th
 was right. Guesses are saved when made and never changed
 (`results/scorecard/forecasts.csv`, built by `src/daily_forecast.py`).
 
+This scorecard is a check on this entry's own TabPFN-4 forecasts. It is not the same
+project as our separate Autofit "Snow Showdown" entry, which lives in its own repository
+and asks a different question (does Autofit beat plain TabPFN-4 night after night?).
+
 ## Technical appendix (for judges)
 
 **Words used below.**
@@ -251,6 +255,10 @@ export TABPFN_ACCESS_TOKEN=your-key-here
 make full      # make all, plus every TabPFN-4 and TabPFN-3.5 run (about 25M credits)
 ```
 
+`make full` reruns the base seeds of each size. The extra seeds reported above were run
+with the same script and a different `--seeds` list (for example
+`python src/run_experiments.py --final --results results/results_tabpfn.csv --models tabpfn4 --sizes 1000000 --seeds 2`).
+
 **The daily forecasts** (the scorecard on the results page):
 
 ```bash
@@ -258,8 +266,16 @@ python src/daily_forecast.py --estimate   # how many credits today's run will co
 python src/daily_forecast.py --refresh    # fetch the newest NOAA data, forecast, score
 ```
 
-This writes `results/scorecard/scorecard.json`, which `site/index.html` reads. To view the
-page locally, run `python -m http.server -d site` and open http://localhost:8000.
+This writes `results/scorecard/scorecard.json`. The page reads its own copy,
+`site/scorecard.json`, so copy the new file there (`cp results/scorecard/scorecard.json site/`)
+to see the latest forecasts. To view the page locally, run `python -m http.server -d site` and open http://localhost:8000.
 
 - **Pre-registration:** commit `707e699`, with deviations in `34048e2`. Both were committed before any TabPFN model was scored on test.
 - **Data:** NOAA GHCN-Daily on AWS Open Data (public domain). Menne et al. (2012), doi:10.1175/JTECH-D-11-00103.1.
+
+## License
+
+The code in this repository is licensed under the [Apache License 2.0](LICENSE).
+The NOAA GHCN-Daily data is public domain, and the map borders come from Natural Earth
+(public domain). The results page embeds the Libre Caslon Text and Pinyon Script fonts,
+which are under the SIL Open Font License 1.1.
