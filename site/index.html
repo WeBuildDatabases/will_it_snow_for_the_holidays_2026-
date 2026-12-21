@@ -502,7 +502,7 @@ function draw(){
 function list(){
   const inReg=cur?S.filter(s=>s.r===cur):S;const top=[...inReg].sort((a,b)=>b.p-a.p||b.c-a.c).slice(0,12);
   document.getElementById("toptitle").textContent=(cur?REG[cur]||cur:"US and Canada")+": most often snowy at Christmas";
-  document.getElementById("toprows").innerHTML=top.map(s=>`<tr><td>${esc(s.n)}${s.s?'<span class="ring" title="snow on the ground in latest report"></span>':""}</td><td>${s.e==null?"":esc(s.e)+" m"}</td><td>${Math.round(s.p*100)}% <span class="dim">(${s.k} of ${s.c})</span></td></tr>`).join("");
+  document.getElementById("toprows").innerHTML=top.map(s=>`<tr><td>${esc(s.n)}${s.s?'<span class="ring" title="snow on the ground in latest report"></span>':""}</td><td>${s.e==null?"":Math.round(s.e*3.281).toLocaleString()+" ft"}</td><td>${Math.round(s.p*100)}% <span class="dim">(${s.k} of ${s.c})</span></td></tr>`).join("");
   const n=inReg.length,half=inReg.filter(s=>s.p>=.5).length,now=inReg.filter(s=>s.s).length;
   document.getElementById("tiles").innerHTML=`<div><b>${Math.round(100*half/n)}%</b><span>of stations usually have snow at Christmas (in half or more of past reports)</span></div><div><b>${n.toLocaleString()}</b><span>stations in this area</span></div><div><b>${now.toLocaleString()}</b><span>had snow in their latest report</span></div>`;
   document.getElementById("regsum").textContent=`"Reports with snow" counts the daily reports from 18 Dec to 1 Jan, 2004 to 2025, that showed at least 1 inch of snow on the ground. Ties are ordered by number of reports.`;
@@ -510,7 +510,7 @@ function list(){
 function setReg(v){cur=v;sel.value=v;try{if(v||!location.hash.startsWith("#view"))history.replaceState(null,"",v?"#"+v.toLowerCase():location.pathname)}catch(e){}draw();list()}
 sel.addEventListener("change",()=>setReg(sel.value));
 fig.addEventListener("pointermove",e=>{const b=cv.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=null,bd=100;for(const[x,y,s]of pts){const dd=(x-mx)**2+(y-my)**2;if(dd<bd){bd=dd;best=s}}
-  if(!best){tip.hidden=true;return}tip.hidden=false;tip.textContent=`${best.n} (${best.r})${best.e!=null?", "+best.e+" m":""}: ${Math.round(best.p*100)}% of past Christmas-week reports had snow (${best.k} of ${best.c})${best.s?"; snow in latest report":""}`;
+  if(!best){tip.hidden=true;return}tip.hidden=false;tip.textContent=`${best.n} (${best.r})${best.e!=null?", "+Math.round(best.e*3.281).toLocaleString()+" ft":""}: ${Math.round(best.p*100)}% of past Christmas-week reports had snow (${best.k} of ${best.c})${best.s?"; snow in latest report":""}`;
   tip.style.left=Math.min(mx+12,b.width-230)+"px";tip.style.top=(my+12)+"px"});
 fig.addEventListener("pointerleave",()=>tip.hidden=true);
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1).toUpperCase();if(REG[h]&&h!==cur)setReg(h)});
@@ -555,7 +555,7 @@ function render(){
       const wrong=y!=null&&((p>=.5)!==(y===1));const col=wrong?"var(--red)":(p>=.6?"#fff":"currentColor");
       const lab=`${fmt(d)}: guessed ${Math.round(p*100)}%`+(y==null?", waiting":y?", snow":", no snow")+(wrong?", wrong":"");
       return`<div class="sccell${y==null?" pend":""}${wrong?" wrong":""}" style="background:${shade(p)}" title="${lab}" aria-label="${lab}">${y==null?"":y?flake(col):ex(col)}</div>`}).join("");
-    return`<div class="scrow"><div class="scname">${esc(s.n)}<small>${esc(s.r)}${s.e!=null?" · "+s.e+" m":""}${s.c!=null?" · usual "+Math.round(s.c*100)+"%":""}</small></div><div class="scstrip"><div class="sccells">${cells}</div></div><div class="scscore">${st.n?`<b>${st.h}/${st.n}</b><br>${st.b.toFixed(2)}`:`<span class="small" style="color:var(--mute)">${fmt(s.f[s.f.length-1][0])}</span><br><b>${Math.round(s.f[s.f.length-1][1]*100)}%</b>`}</div></div>`}).join("")+(view.length?"":`<p class="small">No station matches.</p>`);
+    return`<div class="scrow"><div class="scname">${esc(s.n)}<small>${esc(s.r)}${s.e!=null?" · "+Math.round(s.e*3.281).toLocaleString()+" ft":""}${s.c!=null?" · usual "+Math.round(s.c*100)+"%":""}</small></div><div class="scstrip"><div class="sccells">${cells}</div></div><div class="scscore">${st.n?`<b>${st.h}/${st.n}</b><br>${st.b.toFixed(2)}`:`<span class="small" style="color:var(--mute)">${fmt(s.f[s.f.length-1][0])}</span><br><b>${Math.round(s.f[s.f.length-1][1]*100)}%</b>`}</div></div>`}).join("")+(view.length?"":`<p class="small">No station matches.</p>`);
   more.hidden=list.length<=shown;
   const strips=[...board.querySelectorAll(".scstrip")];for(const s of strips)s.scrollLeft=s.scrollWidth;
   strips.forEach(s=>s.addEventListener("scroll",()=>{for(const o of strips)if(o!==s)o.scrollLeft=s.scrollLeft},{passive:true}));
