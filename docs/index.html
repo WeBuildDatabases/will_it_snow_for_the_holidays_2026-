@@ -252,30 +252,30 @@ body .view>.band:first-child{padding-top:28px!important}
 <header class="mast"><div class="inner"><div class="brand"><svg width="38" height="42" viewBox="0 0 40 44" aria-hidden="true"><path fill="#ffdf9b" d="M20 0l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1Z"/><path fill="#fffaf0" d="M20 17L8 26h5L3 35h14v6h6v-6h14L27 26h5Z"/></svg>Winter Almanac</div><nav class="links" aria-label="Winter Almanac pages"><a href="https://webuilddatabases.github.io/will_it_snow_for_the_holidays_2026-/" aria-current="page">White Christmas</a><a href="https://webuilddatabases.github.io/autofit-snow-fall/">Snow Showdown</a><a href="https://webuilddatabases.github.io/tabpfn-advent-thinking-budget/">Thinking Budget</a><a href="https://webuilddatabases.github.io/tabpfn-advent-sprig-agent/">Sprig</a></nav></div></header>
 <main><div class="cover"><div class="inner"><div class="issue">TabPFN-4 &nbsp; / &nbsp; <span id="covkind">Christmas 2026</span></div><h1>A white Christmas?</h1><p><strong>Weather prediction is always tricky, but we gave it a shot.</strong> Our goal is to help you find out if you’ll have snow on the ground on Christmas Day. <a href="#find">Find your area on the map</a> or <a href="#finding">see what we found</a>.</p></div></div><nav class="chapter" aria-label="Sections"><a href="#view0">Snow map</a><a href="#view1">Daily scorecard</a><a href="#view2">Research notes</a></nav>
 <div class="view" id="view0"><section class="band"><div class="wrap mapwrap">
-  <p class="intro">Until December 21, you’ll see a map showing the odds of a white Christmas at 13,456 weather stations across the US and Canada. On December 21, we’ll update it with a TabPFN-4 forecast using data up to December 18. For now, this preview is based only on past records.</p>
+  <p class="intro">Here is our TabPFN-4 forecast for Christmas Day 2026: the chance of at least 1 inch of snow on the ground on December 25 at 3,460 weather stations across the US and Canada. It uses station reports up to December 18, the newest day NOAA had fully posted, so it is a 7-day forecast. We made it once on December 21 and won’t change it.</p>
   <div class="mapbox">
     <div class="maptools">
       <div class="finder" id="find"><label for="reg"><span class="fk">Find your area</span><span class="fs">Zoom the map to your state or province</span></label>
       <select id="reg"><option value="">All of the US and Canada</option></select></div>
-      <span class="legend">never <i></i> every report</span> <span class="legend"><span class="ring"></span> snow in latest report</span>
+      <span class="legend">0% <i></i> 100% chance</span> <span class="legend"><span class="ring"></span> snow on Dec 18</span>
       <span id="mapnote" class="small" style="color:var(--mute)"></span>
     </div>
     <div class="mapgrid">
-      <div class="mapcol"><div class="fig" id="mapfig"><canvas id="map" role="img" aria-label="Map of station white-Christmas odds"></canvas><div id="tip" class="tip" hidden></div></div>
+      <div class="mapcol"><div class="fig" id="mapfig"><canvas id="map" role="img" aria-label="Map of TabPFN-4 white-Christmas forecast by station"></canvas><div id="tip" class="tip" hidden></div></div>
       <div class="mapkey">
     <details open><summary>How to read this map</summary>
     <ul style="margin:.4em 0 0">
       <li><strong>Each dot is a weather station.</strong></li>
-      <li><strong>Blue shading</strong> shows how often each station had at least 1 inch of snow on the ground around Christmas (from December 18 to January 1) over the last 22 winters (2004 to 2025). The darkest blue means almost every report showed snow, while the lightest means almost none did. This is a share of past daily reports, not a forecast.</li>
-      <li><strong>Red ring:</strong> the station's latest report (Nov 25 to Dec 3) showed at least 1 inch of snow. No ring can also mean no recent report: only 4,991 stations reported in that window.</li>
-      <li><strong>This preview is based on history, not a forecast.</strong> The actual forecast will be available on December 21.</li>
+      <li><strong>Blue shading</strong> shows TabPFN-4’s chance of at least 1 inch of snow on the ground on Christmas Day. The darkest blue means it is almost sure there will be snow; the lightest means almost no chance.</li>
+      <li><strong>Red ring:</strong> the station already had at least 1 inch of snow on the ground on December 18. Snow that is there tends to stay, so this is the forecast’s biggest clue.</li>
+      <li><strong>Only stations that reported snow depth on December 18 have a forecast.</strong> The model can’t see storms that haven’t arrived yet, so a surprise snowfall before Christmas won’t be in these numbers.</li>
     </ul></details>
       </div>
       </div>
       <div class="toplist">
         <div class="tiles" id="tiles"></div>
-        <h3 id="toptitle">Most often snowy at Christmas</h3>
-        <table><thead><tr><th>Station</th><th>Elev.</th><th>Reports with snow</th></tr></thead><tbody id="toprows"></tbody></table>
+        <h3 id="toptitle">Most likely to be white on Christmas</h3>
+        <table><thead><tr><th>Station</th><th>Elev.</th><th>Chance of snow</th></tr></thead><tbody id="toprows"></tbody></table>
         <p class="small" id="regsum" style="color:var(--mute)"></p>
       </div>
     </div>
@@ -504,16 +504,16 @@ function draw(){
 }
 function list(){
   const inReg=cur?S.filter(s=>s.r===cur):S;const top=[...inReg].sort((a,b)=>b.p-a.p||b.c-a.c).slice(0,12);
-  document.getElementById("toptitle").textContent=(cur?REG[cur]||cur:"US and Canada")+": most often snowy at Christmas";
-  document.getElementById("toprows").innerHTML=top.map(s=>`<tr><td>${esc(s.n)}${s.s?'<span class="ring" title="snow on the ground in latest report"></span>':""}</td><td>${s.e==null?"":esc(s.e)+" m"}</td><td>${Math.round(s.p*100)}% <span class="dim">(${s.k} of ${s.c})</span></td></tr>`).join("");
+  document.getElementById("toptitle").textContent=(cur?REG[cur]||cur:"US and Canada")+": most likely white on Christmas";
+  document.getElementById("toprows").innerHTML=top.map(s=>`<tr><td>${esc(s.n)}${s.s?'<span class="ring" title="snow on the ground on Dec 18"></span>':""}</td><td>${s.e==null?"":Math.round(s.e*3.281).toLocaleString()+" ft"}</td><td>${Math.round(s.p*100)}%</td></tr>`).join("");
   const n=inReg.length,half=inReg.filter(s=>s.p>=.5).length,now=inReg.filter(s=>s.s).length;
-  document.getElementById("tiles").innerHTML=`<div><b>${Math.round(100*half/n)}%</b><span>of stations usually have snow at Christmas (in half or more of past reports)</span></div><div><b>${n.toLocaleString()}</b><span>stations in this area</span></div><div><b>${now.toLocaleString()}</b><span>had snow in their latest report</span></div>`;
-  document.getElementById("regsum").textContent=`"Reports with snow" counts the daily reports from 18 Dec to 1 Jan, 2004 to 2025, that showed at least 1 inch of snow on the ground. Ties are ordered by number of reports.`;
+  document.getElementById("tiles").innerHTML=`<div><b>${Math.round(100*half/n)}%</b><span>of stations have a 50% or better chance of a white Christmas</span></div><div><b>${n.toLocaleString()}</b><span>stations in this area</span></div><div><b>${now.toLocaleString()}</b><span>already had snow on the ground on Dec 18</span></div>`;
+  document.getElementById("regsum").textContent=`"Chance of snow" is TabPFN-4’s forecast for at least 1 inch of snow on the ground on Dec 25, made from reports up to Dec 18.`;
 }
 function setReg(v){cur=v;sel.value=v;try{if(v||!location.hash.startsWith("#view"))history.replaceState(null,"",v?"#"+v.toLowerCase():location.pathname)}catch(e){}draw();list()}
 sel.addEventListener("change",()=>setReg(sel.value));
 fig.addEventListener("pointermove",e=>{const b=cv.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=null,bd=100;for(const[x,y,s]of pts){const dd=(x-mx)**2+(y-my)**2;if(dd<bd){bd=dd;best=s}}
-  if(!best){tip.hidden=true;return}tip.hidden=false;tip.textContent=`${best.n} (${best.r})${best.e!=null?", "+best.e+" m":""}: ${Math.round(best.p*100)}% of past Christmas-week reports had snow (${best.k} of ${best.c})${best.s?"; snow in latest report":""}`;
+  if(!best){tip.hidden=true;return}tip.hidden=false;tip.textContent=`${best.n} (${best.r})${best.e!=null?", "+Math.round(best.e*3.281).toLocaleString()+" ft":""}: ${Math.round(best.p*100)}% of past Christmas-week reports had snow (${best.k} of ${best.c})${best.s?"; snow in latest report":""}`;
   tip.style.left=Math.min(mx+12,b.width-230)+"px";tip.style.top=(my+12)+"px"});
 fig.addEventListener("pointerleave",()=>tip.hidden=true);
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1).toUpperCase();if(REG[h]&&h!==cur)setReg(h)});
@@ -525,7 +525,7 @@ fetch("map_2026.json").then(r=>r.json()).then(d=>{S=d.stations;
   const regs=[...new Set(S.map(s=>s.r))].filter(r=>REG[r]);
   const opt=(arr,lab)=>`<optgroup label="${lab}">`+arr.sort((a,b)=>REG[a].localeCompare(REG[b])).map(r=>`<option value="${r}">${esc(REG[r])}</option>`).join("")+"</optgroup>";
   sel.innerHTML='<option value="">All of the US and Canada</option>'+opt(regs.filter(r=>!CAN.has(r)),"United States")+opt(regs.filter(r=>CAN.has(r)),"Canada");
-  document.getElementById("mapnote").textContent=d.kind==="preview"?"Preview: historical odds, 2004 to 2025":"Forecast for 25 Dec 2026";document.getElementById("covkind").textContent=d.kind==="preview"?"Historical preview":"2026 forecast";
+  document.getElementById("mapnote").textContent=d.kind==="preview"?"Preview: historical odds, 2004 to 2025":"Forecast for Dec 25, 2026";document.getElementById("covkind").textContent=d.kind==="preview"?"Historical preview":"2026 forecast";
   const h=location.hash.slice(1).toUpperCase();setReg(REG[h]?h:"")}).catch(()=>{document.getElementById("mapnote").textContent="Map data failed to load."});
 }
 </script>
@@ -537,7 +537,7 @@ const fmt=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en-US",{month:"short",
 const flake=c=>`<svg viewBox="-8 -8 16 16" aria-hidden="true"><g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><line x1="0" y1="-6.5" x2="0" y2="6.5"/><line x1="0" y1="-6.5" x2="0" y2="6.5" transform="rotate(60)"/><line x1="0" y1="-6.5" x2="0" y2="6.5" transform="rotate(120)"/></g></svg>`;
 const ex=c=>`<svg viewBox="-8 -8 16 16" aria-hidden="true"><g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><line x1="-4.5" y1="-4.5" x2="4.5" y2="4.5"/><line x1="4.5" y1="-4.5" x2="-4.5" y2="4.5"/></g></svg>`;
 const shade=p=>`var(--s${Math.min(4,Math.floor(p*5))})`;
-function stats(list){let n=0,h=0,b=0,cb=0,nc=0;for(const s of list)for(const[t,p,y]of s.f){if(y==null)continue;n++;h+=((p>=.5)===(y===1));b+=(p-y)**2;if(s.c!=null){cb+=(s.c-y)**2;nc++}}return{n,h,b:n?b/n:0,cb:nc?cb/nc:null}}
+function stats(list){let n=0,h=0,b=0,cb=0,nc=0;for(const s of list)for(const[t,p,y,c]of s.f){if(y==null)continue;n++;h+=((p>=.5)===(y===1));b+=(p-y)**2;const u=c!==undefined?c:s.c;if(u!=null){cb+=(u-y)**2;nc++}}return{n,h,b:n?b/n:0,cb:nc?cb/nc:null}}
 function render(){
   if(!SC)return;
   const all=Object.entries(SC.stations).map(([id,s])=>({id,...s}));
@@ -558,7 +558,7 @@ function render(){
       const wrong=y!=null&&((p>=.5)!==(y===1));const col=wrong?"var(--red)":(p>=.6?"#fff":"currentColor");
       const lab=`${fmt(d)}: guessed ${Math.round(p*100)}%`+(y==null?", waiting":y?", snow":", no snow")+(wrong?", wrong":"");
       return`<div class="sccell${y==null?" pend":""}${wrong?" wrong":""}" style="background:${shade(p)}" title="${lab}" aria-label="${lab}">${y==null?"":y?flake(col):ex(col)}</div>`}).join("");
-    return`<div class="scrow"><div class="scname">${esc(s.n)}<small>${esc(s.r)}${s.e!=null?" · "+s.e+" m":""}${s.c!=null?" · usual "+Math.round(s.c*100)+"%":""}</small></div><div class="scstrip"><div class="sccells">${cells}</div></div><div class="scscore">${st.n?`<b>${st.h}/${st.n}</b><br>${st.b.toFixed(2)}`:`<span class="small" style="color:var(--mute)">${fmt(s.f[s.f.length-1][0])}</span><br><b>${Math.round(s.f[s.f.length-1][1]*100)}%</b>`}</div></div>`}).join("")+(view.length?"":`<p class="small">No station matches.</p>`);
+    return`<div class="scrow"><div class="scname">${esc(s.n)}<small>${esc(s.r)}${s.e!=null?" · "+Math.round(s.e*3.281).toLocaleString()+" ft":""}${s.c!=null?" · usual "+Math.round(s.c*100)+"%":""}</small></div><div class="scstrip"><div class="sccells">${cells}</div></div><div class="scscore">${st.n?`<b>${st.h}/${st.n}</b><br>${st.b.toFixed(2)}`:`<span class="small" style="color:var(--mute)">${fmt(s.f[s.f.length-1][0])}</span><br><b>${Math.round(s.f[s.f.length-1][1]*100)}%</b>`}</div></div>`}).join("")+(view.length?"":`<p class="small">No station matches.</p>`);
   more.hidden=list.length<=shown;
   const strips=[...board.querySelectorAll(".scstrip")];for(const s of strips)s.scrollLeft=s.scrollWidth;
   strips.forEach(s=>s.addEventListener("scroll",()=>{for(const o of strips)if(o!==s)o.scrollLeft=s.scrollLeft},{passive:true}));
