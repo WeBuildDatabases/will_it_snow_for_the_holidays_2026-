@@ -281,13 +281,16 @@ def score(con, cfg, D: dt.date):
                     brier_clim=round(float(((cl.clim_rate - cl.y) ** 2).mean()), 4) if len(cl) else None,
                     n_clim=int(len(cl)))
     st = {}
+    rnd = lambda v: None if pd.isna(v) else round(float(v), 3)
     for sid, g in df.groupby("ID"):
-        r = g.iloc[0]
+        g = g.sort_values("target_date")  # oldest first, so the last entry is the latest guess
+        r = g.iloc[-1]
+        # f rows: [target_date, p, outcome or None, usual rate for that date]
         st[sid] = dict(n=r["name"].title(), r=r.state, la=round(r.lat, 3), lo=round(r.lon, 3),
                        e=None if pd.isna(r.elev) else int(r.elev),
-                       c=None if pd.isna(r.clim_rate) else round(float(r.clim_rate), 3),
-                       f=[[t, round(float(p), 3), (None if (pd.isna(y) or not due) else int(y))]
-                          for t, p, y, due in zip(g.target_date, g.p, g.y, g.due)])
+                       c=rnd(r.clim_rate),
+                       f=[[t, round(float(p), 3), (None if (pd.isna(y) or not due) else int(y)), rnd(c)]
+                          for t, p, y, due, c in zip(g.target_date, g.p, g.y, g.due, g.clim_rate)])
     js = dict(updated=str(dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")), data_through=str(D),
               first_issue=str(fc.issue_date.min()), summary=summ, stations=st)
     (OUT / "scorecard.json").write_text(json.dumps(js, separators=(",", ":")))
