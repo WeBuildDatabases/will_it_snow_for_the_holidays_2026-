@@ -33,14 +33,14 @@ We wrote down the tests and the bar for success before any TabPFN result on the 
 winter existed (see [PREREGISTRATION.md](PREREGISTRATION.md)). Full numbers are in the
 [technical appendix](#technical-appendix-for-judges).
 
-## Will it snow where you are on Christmas? (preview until Dec 21)
+## Will it snow where you are on Christmas? (forecast made Dec 21)
 
-![Preview map](results/fig_preview_map_2026.png)
+![Christmas forecast map](results/fig_forecast_map_2026.png)
 
-- **Each dot is a weather station.**
-- **Blue shading** shows how often each station had at least 1 inch of snow on the ground around Christmas (December 18 to January 1) over the last 22 winters (2004 to 2025). The darkest blue means almost every report showed snow, while the lightest means almost none did. This is a share of past daily reports, not a forecast.
-- **Red ring:** the station's most recent report (Nov 25 to Dec 3) showed at least 1 inch of snow.
-- **This preview is based on history, not a forecast.** On December 21, we'll update it with a TabPFN-4 forecast using data up to December 18.
+- **Each dot is a weather station** that reported snow depth on December 18 (3,460 stations).
+- **Blue shading** shows TabPFN-4's chance of at least 1 inch of snow on the ground on December 25, 2026. It uses station reports up to December 18, the newest day NOAA had fully posted, so it is a 7-day forecast. We made it once and won't change it.
+- **Red ring:** the station already had at least 1 inch of snow on the ground on December 18.
+- 44% of stations have a 50% or better chance. Data: `results/forecast_map_2026.csv`. The older history-only preview is in `results/fig_preview_map_2026.png`.
 
 ## How it works, in plain terms
 
