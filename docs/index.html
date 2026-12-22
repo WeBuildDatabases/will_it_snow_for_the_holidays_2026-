@@ -287,7 +287,7 @@ body .view>.band:first-child{padding-top:28px!important}
 
 <div class="view" id="view1" hidden><section class="band" id="scorecard"><div class="wrap">
   <h2>Daily forecasts: did they come true?</h2>
-  <p style="max-width:72ch">Every morning, we get the latest station reports from NOAA, the US weather agency (they usually arrive a day or two late). For each station that reported, TabPFN-4 predicts the chance of at least 1 inch of snow on the ground 7 days later. It learns from the last 3 weeks of this winter and 100,000 example days from past winters. When the day arrives, the station’s report shows what actually happened. We save each prediction as soon as it’s made and never change it.</p>
+  <p style="max-width:72ch">From December 4 to December 21, every morning we got the latest station reports from NOAA, the US weather agency (they usually arrive a day or two late). For each station that reported, TabPFN-4 predicted the chance of at least 1 inch of snow on the ground 7 days later. It learned from the last 3 weeks of this winter and 100,000 example days from past winters. The last forecasts were made on December 21 (for Christmas Day); since then we only grade them. When the day arrives, the station’s report shows what actually happened. We save each prediction as soon as it’s made and never change it.</p>
   <div class="controls"><input id="scq" type="search" placeholder="Find a station" aria-label="Find a station"><span class="small" id="scnote" style="color:var(--mute)"></span></div>
   <p id="sctally" style="max-width:75ch"></p>
   <div class="sckey small">
@@ -313,7 +313,7 @@ body .view>.band:first-child{padding-top:28px!important}
     <div class="figs" style="border-top-color:var(--rule)">
       <div><div class="big">0.100</div><div class="small" style="color:var(--mute)">error score with 100k examples (lower is better)</div></div>
       <div><div class="big" style="color:var(--bark)">0.112</div><div class="small" style="color:var(--mute)">error score with 10M examples</div></div>
-      <div><div class="big">+0.011</div><div class="small" style="color:var(--mute)">That’s the gap. Across two repeat runs, the likely range was +0.008 to +0.014, which is clearly above zero, so it’s not just luck.</div></div>
+      <div><div class="big">+0.011</div><div class="small" style="color:var(--mute)">That’s the gap. Across both 10M runs (two different random samples), the likely range was +0.008 to +0.014, which is clearly above zero, so it’s not just luck.</div></div>
     </div>
     <p class="small" style="color:var(--mute)">The error score is explained in <a href="#how">How it works</a>. Entry for Advent of TabPFN-4, Door 01. We wrote down what we would test and how before any TabPFN result on the test winter existed (commit 707e699, with changes in 34048e2). <a href="https://github.com/WeBuildDatabases/will_it_snow_for_the_holidays_2026-">Code and write-up</a>.</p>
   </div>
@@ -365,7 +365,7 @@ body .view>.band:first-child{padding-top:28px!important}
       <li><strong>The older TabPFN-3.5 shows the same pattern.</strong> It also gets worse with more past-winter examples and was a bit more accurate at the sizes both versions can handle. TabPFN-4’s new feature is handling 10 million examples instead of about 1 million, but in this case, the extra capacity didn’t help. However, TabPFN-4 was much faster: 105 seconds compared to about 36 minutes at 1 million examples.</li>
       <li><strong>The results got worse everywhere.</strong> Snowy places, rarely snowy places, and places where snow is a toss-up (about a 50/50 chance) all saw more error with 10 million examples, especially the toss-up places. It also performed worse on stations it hadn’t seen before.</li>
       <li><strong>Focusing just on days near Christmas did not solve the problem.</strong> Even when it learned only from December 1 to January 10 of past winters, the results got worse as more examples were added.</li>
-      <li><strong>Using data from this winter helps.</strong> In our test using data up to December 18, combining this winter’s reports with 100,000 past examples gave the most accurate forecasts. This is the approach the December 21 Christmas map will use.</li>
+      <li><strong>Using data from this winter helps.</strong> In our test using data up to December 18, combining this winter’s reports with 100,000 past examples gave the most accurate forecasts. This is the approach the Christmas map uses.</li>
     </ul>
     <p class="small" style="color:var(--mute)">All these results come from testing over one winter. The previous winter (2023–24) showed the same pattern. Full details are in the appendix below.</p>
   </div>
