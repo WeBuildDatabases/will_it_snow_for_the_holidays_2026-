@@ -17,17 +17,15 @@ import argparse, re, subprocess
 from pathlib import Path
 
 REPO = "WeBuildDatabases/will_it_snow_for_the_holidays_2026-"
-PAGES = [("White Christmas", "https://webuilddatabases.github.io/will_it_snow_for_the_holidays_2026-/"),
-         ("Snow Showdown", "https://webuilddatabases.github.io/autofit-snow-fall/"),
-         ("Thinking Budget", "https://webuilddatabases.github.io/tabpfn-advent-thinking-budget/"),
-         ("Sprig", "https://webuilddatabases.github.io/tabpfn-advent-sprig-agent/")]
 FOOTER = 'Winter Almanac &nbsp; / &nbsp; Advent of TabPFN · December 2026'
 
 
 def nav(current):
-    cur = ' aria-current="page"'
-    links = "".join(f'<a href="{u}"{cur if n == current else ""}>{n}</a>' for n, u in PAGES)
-    return f'<nav class="links" aria-label="Winter Almanac pages">{links}</nav>'
+    """Masthead links for this entry only (Door 01): the page, its main finding, and the repo."""
+    return ('<nav class="links" aria-label="This entry">'
+            '<a href="#" aria-current="page">Door 01 · Go Big with TabPFN-4</a>'
+            '<a href="#finding">What we found</a>'
+            f'<a href="https://github.com/{REPO}">Code and README</a></nav>')
 
 
 def live_fetch(branch):
