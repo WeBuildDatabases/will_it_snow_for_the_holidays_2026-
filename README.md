@@ -2,7 +2,7 @@
 
 Entry for Prior Labs' Advent of TabPFN-4, Door 01 ("Go Big with TabPFN-4").
 
-**[Results page](https://webuilddatabases.github.io/will_it_snow_for_the_holidays_2026-/)** · [15-second snow map video](docs/white_christmas_web.mp4) · The Christmas 2026 forecast map goes up on Dec 21; until then the map shows historical odds.
+**[Results page](https://webuilddatabases.github.io/will_it_snow_for_the_holidays_2026-/)** · [15-second snow map video](docs/white_christmas_web.mp4) · The Christmas 2026 forecast map went up on Dec 21: TabPFN-4's chance of snow on Christmas Day at 3,460 stations, from reports through Dec 18.
 
 Will there be at least an inch (25 mm) of snow on the ground a week from now? We
 predicted this for every US and Canadian weather station, using NOAA's daily station
@@ -80,9 +80,10 @@ In one line: TabPFN-4 has practiced learning so much that it can learn a table o
 
 ## Daily forecasts: did they come true?
 
-Each morning a scheduled run pulls NOAA's newest station reports (they arrive a day or
-two late), and TabPFN-4 gives every reporting station a chance of snow on the ground 7
-days later. It learns from the last 3 weeks of this winter plus 100,000 example days
+From Dec 4 to Dec 21, each morning a scheduled run pulled NOAA's newest station reports (they
+arrive a day or two late), and TabPFN-4 gave every reporting station a chance of snow on the
+ground 7 days later. The last forecasts were made on Dec 21 (for Dec 25); since then the run
+only grades them against what happened, through Jan 1. It learned from the last 3 weeks of this winter plus 100,000 example days
 from past winters. When the day comes, the station's own report shows whether the guess
 was right. Guesses are saved when made and never changed
 (`results/scorecard/forecasts.csv`, built by `src/daily_forecast.py`).
@@ -184,7 +185,7 @@ setup, TabPFN-4's context is the current winter's rows up to the cutoff, plus 0,
 - **The current winter helps a little:** current winter + 100k history beats 100k history alone by 0.0028 Brier (CI 0.0014 to 0.0042, by region), on 4 of 6 issue dates.
 - **Adding history on top of the current winter hurts on average:** current winter + 100k history is worse than the current winter alone by 0.0121 (CI 0.0030 to 0.0217), but helps at the Dec 18 cutoff by 0.037.
 - **More history hurts here too:** current winter + 10M history is worse than current winter + 100k by 0.0133 (CI 0.0066 to 0.0213, by region), on all 3 issue dates tested (Dec 1, Dec 18, Jan 15). This is the only D4 contrast that passes the pre-registered same-sign rule.
-- **The 2026 map** will therefore use current winter + 100k history, the best setting at the Dec 18 cutoff (0.1008, against 0.1140 with 10M and 0.1379 with the current winter alone).
+- **The 2026 map** therefore uses current winter + 100k history, the best setting at the Dec 18 cutoff (0.1008, against 0.1140 with 10M and 0.1379 with the current winter alone).
 
 ### Post-hoc check: training only on days near Christmas (not pre-registered)
 
@@ -253,7 +254,7 @@ then:
 
 ```bash
 export TABPFN_ACCESS_TOKEN=your-key-here
-make full      # make all, plus every TabPFN-4 and TabPFN-3.5 run (about 25M credits)
+make full      # make all, plus the base-seed TabPFN-4 and TabPFN-3.5 runs (about 25M credits)
 ```
 
 `make full` reruns the base seeds of each size. The extra seeds reported above were run
