@@ -2,7 +2,7 @@
 
 Entry for Prior Labs' Advent of TabPFN-4, Door 01 ("Go Big with TabPFN-4").
 
-**[Results page](https://webuilddatabases.github.io/will_it_snow_for_the_holidays_2026-/)** · [15-second snow map video](docs/white_christmas_web.mp4) · The Christmas 2026 forecast map went up on Dec 21: TabPFN-4's chance of snow on Christmas Day at 3,460 stations, from reports through Dec 18.
+**[Results page](https://webuilddatabases.github.io/will_it_snow_for_the_holidays_2026-/)** · **[Walkthrough video (about 3 minutes)](https://youtu.be/rgLN1q-yMfw)** · [15-second snow map animation](docs/white_christmas_web.mp4) · The Christmas 2026 forecast map went up on Dec 21: TabPFN-4's chance of snow on Christmas Day at 3,460 stations, from reports through Dec 18.
 
 Will there be at least an inch (25 mm) of snow on the ground a week from now? We
 predicted this for every US and Canadian weather station, using NOAA's daily station
